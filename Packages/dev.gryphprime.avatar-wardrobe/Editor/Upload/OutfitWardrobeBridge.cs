@@ -198,9 +198,12 @@ namespace ShiroTools
                         ? $"Upload failed for '{outfitName}'." : win._statusMessage);
 
                 result.ok = true;
-                result.message = isNew
-                    ? $"Created new avatar for '{outfitName}' → {afterId}"
-                    : $"Uploaded '{outfitName}' → {afterId}";
+                result.message = !isNew
+                    ? $"Uploaded '{outfitName}' → {afterId}"
+                    : win._expressPlaceholderThumb
+                        ? $"Created new avatar for '{outfitName}' → {afterId} with a placeholder thumbnail. " +
+                          "VRChat refused the generated one. Pick a new thumbnail and set it to update on upload."
+                        : $"Created new avatar for '{outfitName}' → {afterId}";
                 return result;
             }
             catch (Exception ex)

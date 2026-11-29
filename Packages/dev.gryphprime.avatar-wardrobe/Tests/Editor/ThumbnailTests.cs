@@ -260,5 +260,32 @@ namespace OutfitToggleGenerator
             }
             finally { File.Delete(Path.Combine(OutfitBatchUploader.ThumbStoreDir, name)); }
         }
+
+        [Test] public void OnlyAThumbnailUploadFailureRetriesWithAPlaceholder()
+        {
+            var refused = new VRC.SDKBase.Editor.UploadException("Failed to upload file",
+                new VRC.SDKBase.Editor.UploadException("Failed to upload file"));
+            Assert.IsTrue(OutfitBatchUploader.IsThumbnailUploadFailure(refused, 0.55f), "Failure while sending the thumbnail.");
+            Assert.IsFalse(OutfitBatchUploader.IsThumbnailUploadFailure(refused, 0.4f), "Failure while sending the bundle.");
+            Assert.IsFalse(OutfitBatchUploader.IsThumbnailUploadFailure(refused, -1f), "Failure before any upload progress.");
+            Assert.IsFalse(OutfitBatchUploader.IsThumbnailUploadFailure(
+                new VRC.SDKBase.Editor.UploadException("Avatar validation failed"), 0.9f), "Other upload errors are not retried.");
+            Assert.IsFalse(OutfitBatchUploader.IsThumbnailUploadFailure(new System.Threading.Tasks.TaskCanceledException(), 0.9f));
+        }
+
+        [Test] public void PlaceholderThumbnailIsAFourByThreePng()
+        {
+            var path = OutfitBatchUploader.WritePlaceholderThumbnail(new Color(0.1f, 0.1f, 0.12f));
+            temps.Add(path);
+            var tex = new Texture2D(2, 2);
+            try
+            {
+                Assert.IsTrue(tex.LoadImage(File.ReadAllBytes(path)));
+                Assert.AreEqual(1200, tex.width);
+                Assert.AreEqual(900, tex.height);
+                StringAssert.StartsWith("shiro_thumb_", Path.GetFileName(path), "Temp cleanup only deletes shiro_thumb_ files.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(tex); }
+        }
     }
 }

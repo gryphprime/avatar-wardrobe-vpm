@@ -8,7 +8,9 @@
 //   update  always  render and send on every upload (skipped when the image is
 //                   identical to the last one VRChat accepted for that avatar ID)
 //           keep    leave the current VRChat thumbnail alone
-// New avatars always get a thumbnail, whatever the update rule says.
+// New avatars always get a thumbnail, whatever the update rule says. If VRChat
+// refuses it (its image check), Express creates the avatar again with a plain
+// placeholder card and tells the user to pick a new thumbnail.
 //
 // Captures run on the staged copy after the Look is activated (blendshapes,
 // Items, FaceEmo), right before BuildAndUpload, so the picture matches the
@@ -360,6 +362,32 @@ namespace ShiroTools
             data.thumbSentHash = hash;
             data.thumbSentBlueprint = blueprintId ?? "";
             OutfitProjectData.Save();
+        }
+
+        /// <summary>Plain 4:3 card in the thumbnail background colour, written as a temp
+        /// PNG. Used when VRChat refuses a new avatar's rendered thumbnail, so the
+        /// avatar can still be created; the user picks a real thumbnail later.</summary>
+        internal static string WritePlaceholderThumbnail(Color background)
+        {
+            const int width = 1200, height = 900;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                var top = Color.Lerp(background, Color.white, 0.12f);
+                var bottom = Color.Lerp(background, Color.black, 0.12f);
+                var pixels = new Color32[width * height];
+                for (int y = 0; y < height; y++)
+                {
+                    Color32 row = Color.Lerp(bottom, top, y / (float)(height - 1));
+                    for (int x = 0; x < width; x++) pixels[y * width + x] = row;
+                }
+                tex.SetPixels32(pixels);
+                tex.Apply(false);
+                string path = Path.Combine(Path.GetTempPath(), "shiro_thumb_placeholder_" + DateTime.Now.Ticks + ".png");
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                return path;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(tex); }
         }
 
         internal static string HashThumbFile(string path)

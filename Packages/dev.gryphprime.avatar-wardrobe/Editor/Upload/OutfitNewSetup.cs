@@ -357,6 +357,7 @@ namespace ShiroTools
         private bool _isExpressBusy;
         private bool _expressSucceeded;
         private string _expressRemoteId;
+        private bool _expressPlaceholderThumb;   // last Express create went up with a placeholder thumbnail
         private bool _expressQuietMode;   // true while the Upload-All gate runs several Express setups (one sound at the end instead of one per preset)
 
         private async Task ExpressSetupAsync(OutfitEntry entry, AdvancedDraft draft = null, bool skipConfirm = false)
@@ -364,6 +365,7 @@ namespace ShiroTools
             using var uploadUpdates = UploadUpdatePump.Begin();
             _expressSucceeded = false;
             _expressRemoteId = null;
+            _expressPlaceholderThumb = false;
             _expressQuietMode = skipConfirm;
             // Another live instance owns a running batch/express: never touch
             // the shared avatar state or resume record underneath it.
@@ -524,6 +526,17 @@ namespace ShiroTools
             if (WardrobeHeadless || _nsAutoConsent)
                 StartConsentWatcher(_webPresetCancellation?.Token ?? CancellationToken.None);
 
+            string placeholderPath = null;
+            // Last SDK upload progress of this attempt. CreateNewAvatar reports the bundle
+            // in 0–0.5 and the thumbnail in 0.5–1, so a failure above 0.5 is the thumbnail.
+            float uploadProgress = -1f;
+            void ResetProgress(object sender, EventArgs args) => uploadProgress = -1f;
+            void TrackProgress(object sender, (string status, float percentage) p)
+            {
+                if (!float.IsNaN(p.percentage)) uploadProgress = p.percentage;
+            }
+            builder.OnSdkUploadStart += ResetProgress;
+            builder.OnSdkUploadProgress += TrackProgress;
             try
             {
                 ValidateWardrobeBuildTarget();
@@ -531,8 +544,33 @@ namespace ShiroTools
                 BeginSdkValidationCapture();
                 try
                 {
-                    await builder.BuildAndUpload(_avatarRoot, newAvatar, thumbPath,
-                        cancellationToken: _webPresetCancellation?.Token ?? CancellationToken.None);
+                    try
+                    {
+                        await builder.BuildAndUpload(_avatarRoot, newAvatar, thumbPath,
+                            cancellationToken: _webPresetCancellation?.Token ?? CancellationToken.None);
+                    }
+                    catch (Exception ex) when (IsThumbnailUploadFailure(ex, uploadProgress))
+                    {
+                        // VRChat refused the thumbnail (usually its image check) after the bundle
+                        // went up. Drop the half-created record and create the avatar again with
+                        // a plain placeholder, so one picture doesn't block the whole avatar.
+                        Debug.LogWarning("[OutfitBatchUploader] VRChat refused the thumbnail for '" + outfitName +
+                                         "'. Retrying with a placeholder thumbnail. " + ex.Message);
+                        LogUpload($"WARN  {outfitName} (Express new avatar): thumbnail refused; retrying with a placeholder.");
+                        SetStatus($"VRChat refused the thumbnail for '{name}'. Retrying with a placeholder…", MessageType.Warning);
+                        Repaint();
+                        await DiscardReservedAvatarAsync();
+                        LoadNewSetupDefaults();
+                        placeholderPath = WritePlaceholderThumbnail(_nsBgColor);
+                        var retryAvatar = new VRCAvatar
+                        {
+                            Name = name, Description = desc ?? "", Tags = tags, ReleaseStatus = release
+                        };
+                        _sdkValidationErrors.Clear();
+                        await builder.BuildAndUpload(_avatarRoot, retryAvatar, placeholderPath,
+                            cancellationToken: _webPresetCancellation?.Token ?? CancellationToken.None);
+                        _expressPlaceholderThumb = true;
+                    }
                 }
                 finally { EndSdkValidationCapture(); }
 
@@ -560,7 +598,13 @@ namespace ShiroTools
                     if (data != null)
                     {
                         data.blueprintId = newId;
-                        if (!string.IsNullOrEmpty(thumbPath))
+                        if (_expressPlaceholderThumb)
+                        {
+                            // VRChat never accepted the rendered picture: don't record it as sent.
+                            data.thumbSentHash = HashThumbFile(placeholderPath) ?? "";
+                            data.thumbSentBlueprint = newId;
+                        }
+                        else if (!string.IsNullOrEmpty(thumbPath))
                         {
                             data.thumbSentHash = SessionState.GetString(SESSION_EXPRESS_THUMB_HASH, "");
                             data.thumbSentBlueprint = newId;
@@ -568,8 +612,13 @@ namespace ShiroTools
                         OutfitProjectData.MarkUploaded(data, GetCurrentPlatform().ToString());
                         _expressSucceeded = true;
                     }
-                    LogUpload($"OK    {outfitName} (Express new avatar) → {newId}");
-                    SetStatus($"✓ Created new avatar for '{outfitName}'  →  {newId}", MessageType.Info);
+                    LogUpload($"OK    {outfitName} (Express new avatar{(_expressPlaceholderThumb ? ", placeholder thumbnail" : "")}) → {newId}");
+                    if (_expressPlaceholderThumb)
+                        SetStatus($"Created '{outfitName}' with a placeholder thumbnail →  {newId}. " +
+                                  "VRChat refused the generated one. Pick a new thumbnail and set it to update on upload.",
+                                  MessageType.Warning);
+                    else
+                        SetStatus($"✓ Created new avatar for '{outfitName}'  →  {newId}", MessageType.Info);
                     if (_soundEnabled && !_expressQuietMode) PlayConfirmSound();
                 }
                 else
@@ -588,12 +637,44 @@ namespace ShiroTools
             }
             finally
             {
+                builder.OnSdkUploadStart -= ResetProgress;
+                builder.OnSdkUploadProgress -= TrackProgress;
                 StopConsentWatcher();
                 ClearExpressState();
                 _isExpressBusy = false;
                 CleanupTempThumb(thumbPath);
+                CleanupTempThumb(placeholderPath);
                 Repaint();
             }
+        }
+
+        /// <summary>True when a new-avatar upload failed while sending the thumbnail
+        /// (the bundle had already gone up), not for validation, build or bundle errors.</summary>
+        internal static bool IsThumbnailUploadFailure(Exception ex, float lastUploadProgress)
+        {
+            if (ex == null || lastUploadProgress <= 0.5f) return false;
+            if (ex is TaskCanceledException || ex is OperationCanceledException) return false;
+            for (var e = ex; e != null; e = e.InnerException)
+                if (e is UploadException && (e.Message ?? "").IndexOf("Failed to upload file", StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            return false;
+        }
+
+        /// <summary>Deletes the avatar record the SDK reserved for a failed first upload
+        /// and clears its ID, so the next BuildAndUpload reserves a fresh one.</summary>
+        private async Task DiscardReservedAvatarAsync()
+        {
+            var pm = _avatarRoot != null ? _avatarRoot.GetComponentInChildren<PipelineManager>() : null;
+            string reserved = pm != null ? pm.blueprintId : null;
+            if (!string.IsNullOrWhiteSpace(reserved))
+            {
+                try { await VRCApi.DeleteAvatar(reserved); }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning("[OutfitBatchUploader] Could not delete the unused avatar record " + reserved + ": " + ex.Message);
+                }
+            }
+            ClearBlueprintId();
         }
 
         // ============================================================
