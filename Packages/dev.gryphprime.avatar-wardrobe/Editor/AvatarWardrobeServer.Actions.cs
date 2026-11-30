@@ -533,7 +533,7 @@ namespace OutfitToggleGenerator
                         var preset = AvatarWardrobePresets.GetPreset(cleanTarget);
                         if (!string.IsNullOrEmpty(preset.legacyPath))
                         {
-                            parent = SceneAvatar.transform.Find(preset.legacyPath);
+                            parent = AvatarWardrobePresets.EnsureHolderTransform(cleanTarget);
                             if (parent == null) throw new InvalidOperationException("The preset folder is missing from this scene.");
                         }
                     }

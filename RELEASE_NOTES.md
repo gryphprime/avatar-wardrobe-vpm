@@ -1,7 +1,6 @@
-Upload results fix: one failed Look no longer marks the whole upload as failed.
+Looks that lost their folder, and avatar uploads that VRChat's image check refused.
 
-- The upload result now shows each Look's own outcome. Before, if any Look failed, every Look in the batch showed as failed, even the ones that uploaded.
-- Hover a failed Look to see why it failed. The error message now says how many Looks failed instead of repeating the whole summary.
-- Retry uploads only the Looks that failed. Before, it used the older uploader's retry and found nothing to retry.
+- A Look's folder is recreated when it goes missing. If the scene was saved or reverted without a Look's folder, editing that Look used to fail every time. Now the empty folder comes back at its old path and the edit goes through.
+- A new avatar no longer gets lost when VRChat refuses its automatic thumbnail. Wardrobe now creates the avatar again with a plain placeholder card and tells you to set a new thumbnail on the next upload.
 
 View-only license; see LICENSE and THIRD_PARTY_NOTICES.md.

@@ -95,6 +95,44 @@ namespace OutfitToggleGenerator
             SaveFile(file);
         }
 
+        // A preset's folder path lives in project settings but the folder itself lives in the scene. If the scene was
+        // saved or reverted without it, recreate the empty folder at the recorded path instead of failing every edit
+        // that targets the preset. Returns null when the preset belongs to another scene/avatar or has no folder.
+        internal static Transform EnsureHolderTransform(string id)
+        {
+            var avatar = AvatarWardrobeServer.SceneAvatar;
+            if (avatar == null) return null;
+            CurrentBase(out var key, out var unused);
+            var file = CloneFile(LoadFile());
+            var preset = file.presets.FirstOrDefault(p => p.id == id && p.baseKey == key);
+            if (preset == null || string.IsNullOrEmpty(preset.legacyPath)) return null;
+            var holder = avatar.transform.Find(preset.legacyPath);
+            if (holder != null && holder != avatar.transform) return holder;
+            if (!string.IsNullOrEmpty(preset.legacyScene) && preset.legacyScene != avatar.gameObject.scene.path) return null;
+
+            var segments = preset.legacyPath.Split('/');
+            if (segments.Any(segment => string.IsNullOrEmpty(segment) || segment == "." || segment == "..")) return null;
+            Transform current = avatar.transform;
+            foreach (var segment in segments)
+            {
+                var next = current.Find(segment);
+                if (next == null)
+                {
+                    var created = new GameObject(segment);
+                    Undo.RegisterCreatedObjectUndo(created, "Recreate preset folder");
+                    created.transform.SetParent(current, false);
+                    next = created.transform;
+                }
+                current = next;
+            }
+            preset.legacyObjectId = string.IsNullOrEmpty(avatar.gameObject.scene.path) ? ""
+                : GlobalObjectId.GetGlobalObjectIdSlow(current.gameObject).ToString();
+            SaveFile(file);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(avatar.gameObject.scene);
+            Debug.Log("[Avatar Wardrobe] Recreated the missing preset folder '" + preset.legacyPath + "'.");
+            return current;
+        }
+
         private static string AllocateHolderName(Transform parent, string label, Transform exclude = null)
         {
             string name = label.Replace('/', '-');

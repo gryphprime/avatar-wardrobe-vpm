@@ -148,6 +148,7 @@ namespace OutfitToggleGenerator
             }
             var path = staging ? "Outfits/" + preset.outfitName : preset.legacyPath;
             var parent = string.IsNullOrEmpty(path) ? null : avatar.transform.Find(path);
+            if (parent == null && !staging) parent = AvatarWardrobePresets.EnsureHolderTransform(preset.id);
             if (parent == null || parent == avatar.transform)
                 throw new InvalidOperationException("The preset folder is missing. Refresh the preset before generating its menu groups.");
             return parent;
