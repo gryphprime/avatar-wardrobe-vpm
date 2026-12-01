@@ -1063,6 +1063,7 @@ namespace ShiroTools
         {
             var resume = run;
             bool restarting = false;
+            global::OutfitToggleGenerator.WardrobeUploadResume.BeginUpload();
             using var uploadUpdates = UploadUpdatePump.Begin();
             using var cancellation = new System.Threading.CancellationTokenSource();
             _webPresetCancellation = cancellation;
@@ -1149,6 +1150,7 @@ namespace ShiroTools
             {
                 _webPresetCancellation = null;
                 EditorApplication.UnlockReloadAssemblies();
+                global::OutfitToggleGenerator.WardrobeUploadResume.EndUpload();
                 // A finished, failed or cancelled queue is not resumed; only a restart we started is.
                 if (resume != null && !restarting) global::OutfitToggleGenerator.WardrobeUploadResume.Clear();
             }

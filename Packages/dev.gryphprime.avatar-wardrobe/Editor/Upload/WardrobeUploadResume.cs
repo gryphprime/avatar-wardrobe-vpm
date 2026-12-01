@@ -15,6 +15,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -68,6 +69,52 @@ namespace OutfitToggleGenerator
                 if (ok) uploadedNames.Add(name);
                 else if (!string.IsNullOrEmpty(failure)) failureLines.Add(failure);
             }
+        }
+
+        // ---- hold for an external memory watcher
+        //
+        // While an upload runs, Library/RamWatch/hold is rewritten every few seconds. unity-ramwatch (and any tool
+        // that reads the file) then leaves this editor alone: Wardrobe handles memory itself, between Looks. A timer
+        // thread writes it, because a build can block the main thread for minutes, but only while the editor has
+        // ticked recently, so a truly hung editor goes stale and is still rescued from outside.
+        private const string HoldPath = "Library/RamWatch/hold";
+        private const double HoldSeconds = 15;
+        private const double HoldMainThreadMinutes = 10;
+        private static int uploadJobs;
+        private static volatile bool uploadBusy;
+        private static long lastEditorTick;
+        private static double nextBusyCheck;
+        private static string holdFullPath;
+        private static Timer holdTimer;
+
+        // A queue, resume or other upload job is running. Pair every Begin with an End.
+        internal static void BeginUpload() { uploadJobs++; uploadBusy = true; }
+        internal static void EndUpload() { if (uploadJobs > 0) uploadJobs--; }
+
+        private static void HoldTick(object unused)
+        {
+            try
+            {
+                bool editorAlive = DateTime.UtcNow.Ticks - Interlocked.Read(ref lastEditorTick) < TimeSpan.FromMinutes(HoldMainThreadMinutes).Ticks;
+                if (uploadBusy && editorAlive)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(holdFullPath));
+                    File.WriteAllText(holdFullPath, "owner=Avatar Wardrobe\npid=" + Process.GetCurrentProcess().Id + "\n");
+                }
+                else DropHold();
+            }
+            catch (Exception) { }
+        }
+
+        private static void DropHold()
+        {
+            try
+            {
+                // Only our own hold: another tool may use the same file.
+                if (holdFullPath != null && File.Exists(holdFullPath) && File.ReadAllText(holdFullPath).StartsWith("owner=Avatar Wardrobe", StringComparison.Ordinal))
+                    File.Delete(holdFullPath);
+            }
+            catch (Exception) { }
         }
 
         private static Run active;
@@ -211,11 +258,21 @@ namespace OutfitToggleGenerator
         {
             EditorApplication.update += Heartbeat;
             EditorApplication.quitting += OnQuitting;
+            holdFullPath = Path.Combine(Path.GetDirectoryName(Application.dataPath), HoldPath);
+            Interlocked.Exchange(ref lastEditorTick, DateTime.UtcNow.Ticks);
+            holdTimer = new Timer(HoldTick, null, TimeSpan.FromSeconds(HoldSeconds), TimeSpan.FromSeconds(HoldSeconds));
+            AssemblyReloadEvents.beforeAssemblyReload += () => { if (holdTimer != null) holdTimer.Dispose(); holdTimer = null; };
             EditorApplication.delayCall += () => { var _ = TryResumeAsync(); };
         }
 
         private static void Heartbeat()
         {
+            Interlocked.Exchange(ref lastEditorTick, DateTime.UtcNow.Ticks);
+            if (EditorApplication.timeSinceStartup >= nextBusyCheck)
+            {
+                nextBusyCheck = EditorApplication.timeSinceStartup + 5;
+                uploadBusy = uploadJobs > 0 || ShiroTools.OutfitBatchUploader.BatchActiveNow;
+            }
             if (active == null || EditorApplication.timeSinceStartup < nextBeat) return;
             nextBeat = EditorApplication.timeSinceStartup + HeartbeatSeconds;
             Save(active);
@@ -225,6 +282,7 @@ namespace OutfitToggleGenerator
         // A kill leaves the file in place, which is how a killed editor's queue resumes.
         private static void OnQuitting()
         {
+            DropHold();
             if (active != null && !active.restartPlanned) Clear();
         }
 
@@ -351,6 +409,7 @@ namespace OutfitToggleGenerator
                 return;
             }
             resuming = true;
+            BeginUpload();
             string job = ShiroTools.OutfitBatchUploader.WebBeginResumedJob(run);
             try
             {
@@ -398,7 +457,7 @@ namespace OutfitToggleGenerator
                 Clear();
                 try { ShiroTools.OutfitBatchUploader.WebJobEnd(job, false, "Could not resume the upload: " + exception.Message); } catch (Exception) { }
             }
-            finally { resuming = false; }
+            finally { resuming = false; EndUpload(); }
         }
 
         internal static string ResumedSummary(Run run)
