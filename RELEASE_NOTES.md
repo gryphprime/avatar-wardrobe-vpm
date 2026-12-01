@@ -1,6 +1,6 @@
-Looks that lost their folder, and avatar uploads that VRChat's image check refused.
+Looks follow a duplicated avatar.
 
-- A Look's folder is recreated when it goes missing. If the scene was saved or reverted without a Look's folder, editing that Look used to fail every time. Now the empty folder comes back at its old path and the edit goes through.
-- A new avatar no longer gets lost when VRChat refuses its automatic thumbnail. Wardrobe now creates the avatar again with a plain placeholder card and tells you to set a new thumbnail on the next upload.
+- When you duplicate an avatar that has Looks, the copy now gets the same Looks automatically: menu groups, assignments, generated menus and upload settings come along, and VRChat IDs stay blank. Before, you had to find "Copy Looks from another instance" in the upload panel.
+- Avatars with Looks carry a small hidden, editor-only marker so a copy can be recognised. Adding it marks the scene as changed once. A copy that already has its own Looks keeps them, and if the copy can't be matched (for example its Look folders are missing) Wardrobe says why in the Console and the manual copy still works.
 
 View-only license; see LICENSE and THIRD_PARTY_NOTICES.md.
