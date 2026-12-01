@@ -30,7 +30,7 @@
       uploadLook:"Upload look",uploadLooks:"Upload {0} looks",newU:"New",updateU:"Update",noPlatform:"No platform",invalidId:"Invalid avatar ID",
       missing:"Missing",rights:"I own the rights to this content",rightsSub:"AW confirms VRChat's ownership prompt",private:"Private",public:"Public",
       uploadingN:"Uploading {0} / {1}",done:"Done",queued:"Queued",cancelAll:"Cancel all",resultN:"{0} of {1} uploaded",failed:"Failed",log:"Log",
-      close:"Close",blockPending:"Wait for changes to finish",blockSdk:"Sign in to the VRChat SDK in Unity",blockBusy:"An upload is running",
+      close:"Close",blockPending:"Wait for changes to finish",blockSdk:"Sign in to the VRChat SDK in Unity",blockBusy:"An upload is running",restartHigh:"Restart Unity when memory runs high",restartSub:"Between looks, above {0} GB, Unity restarts and the upload carries on. Using {1} GB now.",restartGb:"GB limit",restartN:"Unity restarted {0}× to free memory",
       changedReview:"Looks changed. Check again.",uploadAvatar:"Upload avatar",avatarName:"Name",buildCheck:"Build check",checking:"Checking…",
       working:"Working…",activity:"Activity",changes:"Changes",noChanges:"No changes",index:"Index",indexChanges:"Index changes",itemsN:"{0} items",itemN:"1 item",exists:"Exists",
       previews:"Previews",connected:"Unity connected",dismiss:"Dismiss",notConfirmed:"Not confirmed by Unity",stApplying:"Applying",stQueued:"Queued",
@@ -60,7 +60,7 @@
       uploadLook:"ルックをアップロード",uploadLooks:"{0} 件のルックをアップロード",newU:"新規",updateU:"更新",noPlatform:"プラットフォームなし",invalidId:"アバター ID が無効",
       missing:"見つかりません",rights:"このコンテンツの権利を所有しています",rightsSub:"VRChat の所有権確認は AW が承認します",private:"Private",public:"Public",
       uploadingN:"アップロード中 {0} / {1}",done:"完了",queued:"待機中",cancelAll:"すべてキャンセル",resultN:"{1} 件中 {0} 件アップロード",failed:"失敗",log:"ログ",
-      close:"閉じる",blockPending:"変更の適用が終わるまでお待ちください",blockSdk:"Unity で VRChat SDK にログインしてください",blockBusy:"アップロード実行中",
+      close:"閉じる",blockPending:"変更の適用が終わるまでお待ちください",blockSdk:"Unity で VRChat SDK にログインしてください",blockBusy:"アップロード実行中",restartHigh:"メモリ使用量が高いとき Unity を再起動",restartSub:"ルックの合間に {0} GB を超えると Unity を再起動し、アップロードを続けます。現在 {1} GB。",restartGb:"GB 上限",restartN:"メモリ解放のため Unity を {0} 回再起動",
       changedReview:"ルックが変更されました。もう一度確認してください。",uploadAvatar:"アバターをアップロード",avatarName:"名前",buildCheck:"ビルドチェック",checking:"確認中…",
       working:"処理中…",activity:"アクティビティ",changes:"変更",noChanges:"変更なし",index:"インデックス",indexChanges:"変更をインデックス",itemsN:"{0} 件",itemN:"1 件",exists:"あり",
       previews:"プレビュー",connected:"Unity 接続中",dismiss:"閉じる",notConfirmed:"Unity で確認できません",stApplying:"適用中",stQueued:"待機中",
@@ -1851,6 +1851,7 @@
     if(!ids.length)ids=(state.presets||[]).map(function(p){return p.id;});
     upload.ids=ids;upload.rows=reviewRows(state,ids);upload.picked=new Set(upload.rows.filter(function(r){return !r.error;}).map(function(r){return r.id;}));
     upload.release=state.defaults&&state.defaults.release==="public"?"public":"private";
+    upload.restartOn=!!state.restartEnabled;upload.restartGb=state.restartGb||0;upload.restartAuto=state.restartAutoGb||0;upload.memoryGb=state.memoryGb||0;
     upload.step="review";upload.consent=false;upload.message="";upload.results=null;
     paintUpload();
   }
@@ -1861,6 +1862,7 @@
     if(u.step==="review"){
       var n=u.picked.size,blocker=uploadBlocker()||u.message;
       html='<div class="dlg-head"><h2 id="uploadHeading">'+esc(u.ids.length===1?T("uploadLook"):T("uploadLooks",u.ids.length))+'</h2><button type="button" class="btn sm btn-ghost" id="upThumbDef">'+esc(T("thDefaultTitle"))+'</button></div><div class="dlg-body">'+
+        '<label class="consent restart"><input type="checkbox" id="upRestart"'+(u.restartOn?" checked":"")+'><span><strong>'+esc(T("restartHigh"))+'</strong><span class="sub">'+esc(T("restartSub",u.restartGb||u.restartAuto,u.memoryGb))+'</span></span><input type="number" id="upRestartGb" min="6" max="512" step="1" aria-label="'+esc(T("restartGb"))+'" placeholder="'+esc(String(u.restartAuto||""))+'" value="'+(u.restartGb||"")+'"'+(u.restartOn?"":" disabled")+'></label>'+
         u.rows.map(function(r){
           var status=r.error||[r.blueprint?T("updateU"):T("newU")].concat(r.platforms.length?[r.platforms.join(", ")]:[]).join(" · ");
           return '<label class="up-row'+(r.error?" err":"")+'"><input type="checkbox" data-id="'+esc(r.id)+'"'+(u.picked.has(r.id)?" checked":"")+(r.error?" disabled":"")+'>'+(r.error?thumb(r.id):thumbWell(r.id,true))+tape(r.id,r.name)+'<span class="st">'+esc(status)+'</span></label>';
@@ -1881,6 +1883,7 @@
           else right='<span class="st">'+esc(T("queued"))+'</span>';
           return '<div class="up-row">'+(r.id?thumb(r.id)+tape(r.id,r.name):'<strong>'+esc(r.name)+'</strong>')+right+'</div>';
         }).join("")+
+        (q.restarts?'<p class="sub restarts">'+esc(T("restartN",q.restarts))+'</p>':'')+
         (doneAll&&q.message?'<details><summary class="sub">'+esc(T("log"))+'</summary><pre class="log">'+esc(q.message)+'</pre></details>':'')+
         '</div><div class="dlg-foot"><span class="grow"></span>'+
         (doneAll?((u.results&&Object.values(u.results).indexOf("failed")>=0)||!q.ok?'<button type="button" class="btn" id="upRetry">'+esc(T("retry"))+'</button>':'')+'<button type="button" class="btn btn-primary" id="upClose">'+esc(T("close"))+'</button>'
@@ -1895,6 +1898,8 @@
     if(u.step==="review"){
       dlg.querySelectorAll("input[data-id]").forEach(function(box){box.onchange=function(){if(box.checked)u.picked.add(box.dataset.id);else u.picked.delete(box.dataset.id);paintUpload();};});
       $("upConsent").onchange=function(){u.consent=this.checked;paintUpload();};
+      $("upRestart").onchange=function(){u.restartOn=this.checked;paintUpload();};
+      $("upRestartGb").onchange=function(){var v=parseInt(this.value,10);u.restartGb=v>0?Math.min(512,Math.max(6,v)):0;paintUpload();};
       $("upCancel").onclick=function(){dlg.close();};
       go.onclick=commitUpload;
     }else{
@@ -1942,7 +1947,7 @@
   function startLookUpload(order){
     var u=upload,ids=order.map(function(r){return r.id;}),requestId=crypto.randomUUID().replace(/-/g,"");
     u.order=order;u.step="queue";u.q={index:0,total:order.length};u.running=true;u.results=null;u.reasons=null;paintUpload();paintWearing();paintStatus();
-    api("/api/batch_upload_presets?ids="+encodeURIComponent(ids.join("\n"))+"&requestId="+encodeURIComponent(requestId),{timeout:120000}).then(function(r){
+    api("/api/batch_upload_presets?ids="+encodeURIComponent(ids.join("\n"))+"&requestId="+encodeURIComponent(requestId)+"&autoRestart="+(u.restartOn?1:0)+"&restartGb="+(u.restartGb||0),{timeout:120000}).then(function(r){
       if(!r||!r.ok||!r.job)throw new Error(r&&r.message||T("failed"));
       followJob(r.job,order);
     }).catch(function(error){
@@ -1961,6 +1966,13 @@
       api("/api/batch_job?job="+encodeURIComponent(job),{method:"GET",timeout:15000}).then(function(q){
         if(upload.job!==job||!q)return;
         if(recovering&&!q.done&&q.job!==job)return;
+        // A queue that came back after a Unity restart knows its own Looks.
+        if(q.ids&&q.ids.length&&(!u.order||!u.order.length)){
+          var fromJob=function(){u.order=q.ids.map(function(id){var p=batchPreset(id);return {id:id,name:p&&p.name||id};});};
+          fromJob();
+          // Names come from the Looks list; fetch it if this page has not loaded it yet.
+          if(!batchPreset(q.ids[0]))loadBatchState(true).then(function(){if(upload.job!==job)return;fromJob();if($("uploadDlg").open)paintUpload();});
+        }
         u.q=q;if(q.done){finishJob(q);return;}
         if($("uploadDlg").open)paintUpload();paintWearing();
       }).catch(function(){}).finally(function(){polling=false;});

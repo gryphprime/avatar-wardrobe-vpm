@@ -93,6 +93,26 @@ stay in step:
 A copy of an avatar also receives the original's menu groups and upload settings (never VRChat IDs),
 including across scenes.
 
+## Long upload queues
+
+Every avatar build leaves Unity using more memory. On a long queue the editor slows down, and past a
+point it can be killed in the middle of an upload. The upload dialog has an opt-in **Restart Unity when
+memory runs high** toggle (project setting, off by default; `restartOnHighMemory` and `restartMemoryGb`
+in `ProjectSettings/AvatarWardrobeUI.json`):
+
+- Between two Looks, when Unity's memory is over the limit, Wardrobe saves the scenes, quits Unity and
+  reopens the project, then carries on with the remaining Looks under the same upload. The limit is 45%
+  of the computer's memory (28 GB at most, 8 GB at least) unless you type your own. A fresh Unity always
+  finishes one Look before it can restart, so a low limit cannot loop.
+- The queue is kept in `Library/AvatarWardrobe/upload-queue.json`. If Unity is killed from outside
+  during an upload (a memory watcher, a crash) and reopened within 15 minutes, the queue continues too:
+  a Look that had already uploaded is not sent again, one that had not is started over. Quitting Unity
+  yourself, cancelling, or finishing the queue discards it, so opening the project later never starts
+  uploads on its own.
+- After a restart the VRChat SDK must sign in again; Wardrobe opens the SDK panel if it is not showing
+  and waits up to ten minutes. The helper that reopens Unity is `relaunch.sh` (macOS) or `relaunch.cmd`
+  (Windows), written next to the queue file.
+
 ## Local experimental views
 
 Appearance and Menu are feature flagged off by default. To enable either view

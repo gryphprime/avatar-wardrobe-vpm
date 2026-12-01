@@ -548,9 +548,21 @@ namespace OutfitToggleGenerator
             if (path == "/api/batch_upload_presets")
             {
                 var query = Query(request.Url.Query);
-                string ids;
+                string ids, autoRestart, restartGb;
                 query.TryGetValue("ids", out ids);
-                WriteMainJson(context, () => StartBatchRequest(request.Url.Query, () => ShiroTools.OutfitBatchUploader.WebUploadPresets(ids)), requestCode);
+                query.TryGetValue("autoRestart", out autoRestart);
+                query.TryGetValue("restartGb", out restartGb);
+                WriteMainJson(context, () => StartBatchRequest(request.Url.Query, () =>
+                {
+                    // The upload dialog's toggle is a project setting, saved with the request that uses it.
+                    if (autoRestart != null)
+                    {
+                        int gb;
+                        int.TryParse(restartGb, out gb);
+                        SaveMemoryRestart(autoRestart == "1", gb);
+                    }
+                    return ShiroTools.OutfitBatchUploader.WebUploadPresets(ids);
+                }), requestCode);
                 return;
             }
             if (path == "/api/batch_job")

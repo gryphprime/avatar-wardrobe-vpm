@@ -369,9 +369,23 @@ namespace OutfitToggleGenerator
         {
             public string wardrobeMode = "one-avatar";
             public string selectedPreset = "common";
+            // Look uploads: restart Unity between Looks when memory runs high, then carry on (opt-in).
+            public bool restartOnHighMemory;
+            public int restartMemoryGb;   // 0 = automatic
         }
         private const string WorkflowPath = "ProjectSettings/AvatarWardrobeUI.json";
         internal static bool SeparateAvatarUploads => ReadWorkflow().wardrobeMode == "multi-avatar";
+        internal static bool RestartOnHighMemory { get { try { return ReadWorkflow().restartOnHighMemory; } catch (Exception) { return false; } } }
+        internal static int RestartMemoryGb { get { try { return Math.Max(0, ReadWorkflow().restartMemoryGb); } catch (Exception) { return 0; } } }
+        internal static void SaveMemoryRestart(bool enabled, int gb)
+        {
+            var value = ReadWorkflow();
+            gb = gb <= 0 ? 0 : Math.Min(512, Math.Max(WardrobeUploadResume.MinLimitGb, gb));
+            if (value.restartOnHighMemory == enabled && value.restartMemoryGb == gb) return;
+            value.restartOnHighMemory = enabled;
+            value.restartMemoryGb = gb;
+            WardrobeAtomicFile.WriteText(WorkflowPath, JsonUtility.ToJson(value, true));
+        }
         private static WorkflowPreferences ReadWorkflow()
         {
             if (!File.Exists(WorkflowPath)) return new WorkflowPreferences { wardrobeMode = AvatarWardrobePresets.LegacySeparateAvatarUploads ? "multi-avatar" : "one-avatar" };

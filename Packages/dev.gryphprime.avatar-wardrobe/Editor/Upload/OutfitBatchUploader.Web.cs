@@ -131,6 +131,8 @@ namespace ShiroTools
             public string skin = ""; public List<WebSkinDto> skins = new List<WebSkinDto>();
             public List<WebOutfitDto> outfits = new List<WebOutfitDto>(); public int newCount;
             public int batchActive; public int expressBusy;
+            // Restart-when-memory-is-high toggle for Look uploads (limits in GB; restartGb 0 = automatic).
+            public int restartEnabled; public int restartGb; public int restartAutoGb; public double memoryGb;
             public List<WebFailedDto> failed = new List<WebFailedDto>();
             public string status = "";
             public List<WebPresetDto> presets = new List<WebPresetDto>();
@@ -150,6 +152,8 @@ namespace ShiroTools
             public string blueprintId = ""; public List<WebAvatarDto> avatars = new List<WebAvatarDto>();
             // Look uploads only: per-Look outcome, so one failure doesn't mark the whole batch failed.
             public int perLook; public List<string> uploadedIds = new List<string>(); public List<string> failedIds = new List<string>();
+            // The whole queue in order, and how many times Unity restarted to free memory during it.
+            public List<string> ids = new List<string>(); public int restarts;
         }
         [Serializable]
         public class WebReportDto { public int ok; public string message = ""; public int problems; public int warnings; public string report = ""; }
@@ -226,6 +230,10 @@ namespace ShiroTools
                 st.newCount = st.outfits.Count(o => o.isNew == 1);
                 st.batchActive = (BatchActiveNow || _isBatchUploading || _isExpressBusy) ? 1 : 0;
                 st.expressBusy = _isExpressBusy ? 1 : 0;
+                st.restartEnabled = global::OutfitToggleGenerator.AvatarWardrobeServer.RestartOnHighMemory ? 1 : 0;
+                st.restartGb = global::OutfitToggleGenerator.AvatarWardrobeServer.RestartMemoryGb;
+                st.restartAutoGb = global::OutfitToggleGenerator.WardrobeUploadResume.AutoLimitGb(SystemInfo.systemMemorySize);
+                st.memoryGb = Math.Round(global::OutfitToggleGenerator.WardrobeUploadResume.FootprintGb(), 1);
                 foreach (var fl in LoadQueue(SESSION_FAILED)) st.failed.Add(new WebFailedDto { outfit = fl.outfit, platform = fl.platform });
                 st.status = _statusMessage ?? "";
                 var df = st.defaults;
@@ -770,6 +778,7 @@ namespace ShiroTools
             public int index; public int total; public string current = "";
             public string blueprintId = ""; public List<WebAvatarDto> avatars;
             public bool perLook; public List<string> uploadedIds = new List<string>(); public List<string> failedIds = new List<string>();
+            public List<string> ids = new List<string>(); public int restarts;
         }
         private static readonly Dictionary<string, WebJobState> _webJobs = new Dictionary<string, WebJobState>();
         private static readonly object _webJobsLock = new object();
@@ -905,6 +914,36 @@ namespace ShiroTools
             lock (_webJobsLock)
                 if (_webJobs.TryGetValue(job, out var st)) { st.done = true; st.ok = ok; st.message = message ?? ""; st.blueprintId = blueprintId ?? ""; SaveWebJobs(); }
         }
+        internal static void WebJobStage(string job, string stage)
+        {
+            lock (_webJobsLock)
+                if (_webJobs.TryGetValue(job, out var st)) { st.stage = stage ?? ""; st.uploadProgress = -1; st.lastProgress = DateTime.UtcNow.Ticks; SaveWebJobs(); }
+        }
+        internal static void WebJobEnd(string job, bool ok, string message) { WebJobFinish(job, ok, message, null); }
+        // A queue saved before Unity restarted comes back under its old job id, so a browser
+        // tab that kept polling simply sees the upload carry on.
+        internal static string WebBeginResumedJob(global::OutfitToggleGenerator.WardrobeUploadResume.Run run)
+        {
+            lock (_webJobsLock)
+            {
+                var st = new WebJobState
+                {
+                    perLook = true, total = run.ids.Count, index = run.ids.Count - run.pending.Count,
+                    stage = "Resuming after restart", restarts = run.restarts,
+                    uploadedIds = new List<string>(run.uploadedIds), failedIds = new List<string>(run.failedIds),
+                    ids = new List<string>(run.ids),
+                };
+                _webJobs[run.job] = st;
+                _webPresetJob = run.job;
+                SaveWebJobs();
+            }
+            return run.job;
+        }
+        internal static void WebContinueResumedJob(string job, global::OutfitToggleGenerator.WardrobeUploadResume.Run run)
+        {
+            global::OutfitToggleGenerator.WardrobeUploadResume.Track(run);
+            RunWebPresetJob(job, new List<string>(run.pending), run);
+        }
         internal static WebJobResultDto WebJobResult(string job)
         {
             var r = new WebJobResultDto();
@@ -929,6 +968,8 @@ namespace ShiroTools
                 r.perLook = st.perLook ? 1 : 0;
                 r.uploadedIds = new List<string>(st.uploadedIds ?? new List<string>());
                 r.failedIds = new List<string>(st.failedIds ?? new List<string>());
+                r.ids = new List<string>(st.ids ?? new List<string>());
+                r.restarts = st.restarts;
             }
             return r;
         }
@@ -1008,14 +1049,20 @@ namespace ShiroTools
                     return new WebJobDto { ok = 1, job = _webPresetJob };
                 job = NewWebJob();
                 _webPresetJob = job;
+                if (_webJobs.TryGetValue(job, out var created)) created.ids = new List<string>(list);
                 SaveWebJobs();
             }
+            global::OutfitToggleGenerator.WardrobeUploadResume.Run run = null;
+            if (global::OutfitToggleGenerator.AvatarWardrobeServer.RestartOnHighMemory)
+                run = global::OutfitToggleGenerator.WardrobeUploadResume.Begin(job, list, global::OutfitToggleGenerator.AvatarWardrobeServer.RestartMemoryGb);
             // Return the job handle before staging or SDK work can block the editor.
-            RunWebPresetJob(job, list);
+            RunWebPresetJob(job, list, run);
             return new WebJobDto { ok = 1, job = job };
         }
-        private static async void RunWebPresetJob(string jobId, List<string> ids)
+        private static async void RunWebPresetJob(string jobId, List<string> ids, global::OutfitToggleGenerator.WardrobeUploadResume.Run run = null)
         {
+            var resume = run;
+            bool restarting = false;
             using var uploadUpdates = UploadUpdatePump.Begin();
             using var cancellation = new System.Threading.CancellationTokenSource();
             _webPresetCancellation = cancellation;
@@ -1028,17 +1075,50 @@ namespace ShiroTools
                 // Return the handle immediately, without relying on an
                 // inspector repaint to deliver EditorApplication.delayCall.
                 await Task.Yield();
-                var lines = new List<string>();
-                var uploaded = new List<string>();
-                bool allOk = true;
+                // A resumed queue carries what finished before Unity restarted.
+                var lines = resume != null ? new List<string>(resume.failureLines) : new List<string>();
+                var uploaded = resume != null ? new List<string>(resume.uploadedNames) : new List<string>();
+                bool allOk = lines.Count == 0;
+                int total = resume != null ? resume.ids.Count : ids.Count;
+                int offset = total - ids.Count;
+                int finishedHere = 0;
                 int i = 0;
                 foreach (var id in ids)
                 {
                     cancellation.Token.ThrowIfCancellationRequested();
                     var preset = OutfitToggleGenerator.AvatarWardrobePresets.GetPreset(id);
                     string nm = preset != null && !string.IsNullOrEmpty(preset.name) ? preset.name : id;
-                    WebJobProgress(jobId, i++, ids.Count, nm);
-                    if (preset == null) { lines.Add(nm + ": preset not found."); allOk = false; WebJobLookOutcome(jobId, id, false); continue; }
+                    if (resume != null)
+                    {
+                        // Between two Looks nothing is half done, which is the safe moment to restart.
+                        double gb = global::OutfitToggleGenerator.WardrobeUploadResume.FootprintGb();
+                        int limit = global::OutfitToggleGenerator.WardrobeUploadResume.EffectiveLimitGb(resume.limitGb);
+                        if (global::OutfitToggleGenerator.WardrobeUploadResume.ShouldRestart(gb, limit, finishedHere, resume.restarts, Application.isBatchMode))
+                        {
+                            int left = ids.Count - i;
+                            WebJobStage(jobId, string.Format("Restarting Unity ({0:0.#} GB)", gb));
+                            var failure = global::OutfitToggleGenerator.WardrobeUploadResume.BeginRestart(resume, gb, limit);
+                            if (failure == null)
+                            {
+                                OutfitToggleGenerator.WardrobeLog.Write("upload", string.Format("Restarting Unity at {0:0.#} GB (limit {1} GB); {2} Looks left.", gb, limit, left));
+                                restarting = true;
+                                // Let the browser read the stage once, then quit; the helper reopens the project.
+                                await Task.Delay(4000);
+                                global::OutfitToggleGenerator.WardrobeUploadResume.QuitEditor();
+                                return;
+                            }
+                            OutfitToggleGenerator.WardrobeLog.Write("upload", "Memory restart skipped: " + failure);
+                        }
+                        resume.Start(id, OutfitToggleGenerator.AvatarWardrobePresets.GetPresetStatus(id).lastUpload);
+                        global::OutfitToggleGenerator.WardrobeUploadResume.Checkpoint(resume);
+                    }
+                    WebJobProgress(jobId, offset + i++, total, nm);
+                    if (preset == null)
+                    {
+                        lines.Add(nm + ": preset not found."); allOk = false; WebJobLookOutcome(jobId, id, false);
+                        if (resume != null) { resume.Finish(id, nm, false, nm + ": preset not found."); global::OutfitToggleGenerator.WardrobeUploadResume.Checkpoint(resume); }
+                        continue;
+                    }
                     if (!TryGetWardrobeBuilder(out var progressBuilder)) throw new InvalidOperationException("VRChat SDK builder is unavailable.");
                     using var presetProgress = new WebPresetProgress(jobId, progressBuilder);
                     var outcome = await OutfitToggleGenerator.AvatarWardrobePresets.UploadPresetAsync(id);
@@ -1046,9 +1126,15 @@ namespace ShiroTools
                     else lines.Add(nm + ": " + (outcome.message ?? "Upload failed."));
                     if (!outcome.ok) allOk = false;
                     WebJobLookOutcome(jobId, id, outcome.ok);
+                    finishedHere++;
+                    if (resume != null)
+                    {
+                        resume.Finish(id, nm, outcome.ok, outcome.ok ? "" : nm + ": " + (outcome.message ?? "Upload failed."));
+                        global::OutfitToggleGenerator.WardrobeUploadResume.Checkpoint(resume);
+                    }
                     cancellation.Token.ThrowIfCancellationRequested();
                 }
-                WebJobProgress(jobId, ids.Count, ids.Count, "");
+                WebJobProgress(jobId, total, total, "");
                 string summary = uploaded.Count == 1 ? "Uploaded 1 preset: " : "Uploaded " + uploaded.Count + " presets: ";
                 summary = uploaded.Count > 0 ? summary + string.Join(", ", uploaded.ToArray()) + "." : "No presets were uploaded.";
                 if (lines.Count > 0) summary += "\nCould not upload:\n" + string.Join("\n", lines.ToArray());
@@ -1059,7 +1145,13 @@ namespace ShiroTools
                 WebJobFinish(jobId, false, "Upload cancelled. Remaining presets were not started; completed uploads are kept.", null);
             }
             catch (Exception ex) { try { WebJobFinish(jobId, false, ex.Message, null); } catch { } }
-            finally { _webPresetCancellation = null; EditorApplication.UnlockReloadAssemblies(); }
+            finally
+            {
+                _webPresetCancellation = null;
+                EditorApplication.UnlockReloadAssemblies();
+                // A finished, failed or cancelled queue is not resumed; only a restart we started is.
+                if (resume != null && !restarting) global::OutfitToggleGenerator.WardrobeUploadResume.Clear();
+            }
         }
         internal static WebJobDto WebExpress(string name, Dictionary<string, string> q)
         {
@@ -1162,6 +1254,13 @@ namespace ShiroTools
             var r = new WebResultDto();
             try
             {
+                // A queue waiting for Unity to be ready after a restart has no cancellation source yet.
+                if (global::OutfitToggleGenerator.WardrobeUploadResume.Cancel() && _webPresetCancellation == null)
+                {
+                    r.ok = 1;
+                    r.message = "Cancelled. The remaining presets will not start; any completed uploads are kept.";
+                    return r;
+                }
                 if (_webPresetCancellation != null)
                 {
                     _webPresetCancellation.Cancel();
