@@ -136,6 +136,7 @@ namespace OutfitToggleGenerator
                     changed++;
                 }
             }
+            foreach (var entry in IdentityEntries()) changed += ReconcileFolders(entry.avatar);
             RecordIdentities();
             return changed;
         }

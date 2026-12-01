@@ -143,5 +143,64 @@ namespace OutfitToggleGenerator
             }
             finally { EditorSceneManager.CloseScene(other, true); }
         }
+
+        private Transform MakeFolder(string name)
+        {
+            var root = avatar.transform.Find("Outfits");
+            if (root == null)
+            {
+                var created = new GameObject("Outfits");
+                created.transform.SetParent(avatar.transform, false);
+                root = created.transform;
+            }
+            var folder = new GameObject(name);
+            folder.transform.SetParent(root, false);
+            return folder.transform;
+        }
+
+        private void GiveFolderLook(string folderName) => AvatarWardrobePresets.RestoreSettings(
+            "{\"presets\":[{\"id\":\"first\",\"name\":\"First\",\"baseKey\":\"" + owner + "\",\"legacyPath\":\"Outfits/" + folderName + "\"}],\"assignments\":[]}");
+
+        [Test] public void LookStaysWhileItsFolderExists()
+        {
+            MakeFolder("Coat");
+            GiveFolderLook("Coat");
+            AvatarWardrobePresets.ReconcileFolders(avatar);
+            Assert.AreEqual(1, AvatarWardrobePresets.LooksOf(avatar).Count);
+        }
+
+        [Test] public void DeletingTheFolderRemovesTheLook()
+        {
+            var folder = MakeFolder("Coat");
+            GiveFolderLook("Coat");
+            UnityEngine.Object.DestroyImmediate(folder.gameObject);
+
+            AvatarWardrobePresets.ReconcileFolders(avatar);
+
+            Assert.AreEqual(0, AvatarWardrobePresets.LooksOf(avatar).Count);
+        }
+
+        [Test] public void PuttingTheFolderBackBringsTheLookBack()
+        {
+            var folder = MakeFolder("Coat");
+            GiveFolderLook("Coat");
+            UnityEngine.Object.DestroyImmediate(folder.gameObject);
+            AvatarWardrobePresets.ReconcileFolders(avatar);
+
+            MakeFolder("Coat");
+            AvatarWardrobePresets.ReconcileFolders(avatar);
+
+            var looks = AvatarWardrobePresets.LooksOf(avatar);
+            Assert.AreEqual(1, looks.Count);
+            Assert.AreEqual("first", looks[0].id);
+            Assert.AreEqual("First", looks[0].name);
+        }
+
+        [Test] public void FolderWithoutWardrobeItemsIsNotMadeALook()
+        {
+            MakeFolder("Creator's own folder");
+            AvatarWardrobePresets.ReconcileFolders(avatar);
+            Assert.AreEqual(0, AvatarWardrobePresets.LooksOf(avatar).Count);
+        }
     }
 }

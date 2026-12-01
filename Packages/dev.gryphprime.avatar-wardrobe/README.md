@@ -78,6 +78,21 @@ selected preset:
 step; sliders on an item's own meshes are mapped onto each copy. Generated objects are
 marked and removed again when their settings are cleared.
 
+## Looks and the Outfits folder
+
+Each Look has a folder under `Outfits` on the avatar, holding its items. The scene and the settings
+stay in step:
+
+- A folder under `Outfits` that holds wardrobe items gets a Look, so a copied or moved avatar never has
+  outfits the Looks page doesn't know about. Duplicating a folder makes a new Look.
+- Deleting a Look's folder in Unity removes the Look. Undoing the deletion, or putting a folder back at
+  the same path, restores it with its menu groups for the rest of the editor session. Before its first
+  removal, Wardrobe saves `ProjectSettings/AvatarWardrobePresets.json.pre-folder-sync`.
+- Renaming a folder in Unity keeps its Look (in a saved scene).
+
+A copy of an avatar also receives the original's menu groups and upload settings (never VRChat IDs),
+including across scenes.
+
 ## Local experimental views
 
 Appearance and Menu are feature flagged off by default. To enable either view
