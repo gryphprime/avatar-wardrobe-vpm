@@ -4,9 +4,9 @@ namespace OutfitToggleGenerator
 {
     internal static partial class AvatarWardrobeServer
     {
-        // Hands a duplicated avatar the Looks of the avatar it was copied from, as one Undo step. Runs as if the
+        // Hands a duplicated avatar the Looks recorded for the avatar it was copied from, as one Undo step. Runs as if the
         // copy were selected, and puts the selection back afterwards. Returns an empty string on success.
-        internal static string RestoreCopiedLooks(VRCAvatarDescriptor copy, VRCAvatarDescriptor original)
+        internal static string RestoreCopiedLooks(VRCAvatarDescriptor copy, string sourceKey, string sourceGuid)
         {
             var previous = SceneAvatar;
             SceneAvatar = copy;
@@ -15,7 +15,7 @@ namespace OutfitToggleGenerator
                 AvatarWardrobePresets.PresetCopyResult copied = null;
                 var edit = EditAvatar("Copy wardrobe Looks to duplicated avatar", () =>
                 {
-                    copied = AvatarWardrobePresets.CopyPresets(copy, original);
+                    copied = AvatarWardrobePresets.CopyPresets(copy, sourceKey, sourceGuid);
                     return new ResultDto { ok = copied.ok, message = copied.message };
                 }, trackUploadSettingsInUndo: true);
                 if (edit.ok != 1) return string.IsNullOrEmpty(edit.message) ? "The copy failed." : edit.message;

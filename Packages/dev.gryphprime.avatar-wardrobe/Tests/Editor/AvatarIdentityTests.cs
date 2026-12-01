@@ -109,5 +109,39 @@ namespace OutfitToggleGenerator
             Assert.AreEqual("Mine", looks[0].name);
             Assert.AreNotEqual(avatar.GetComponent<WardrobeAvatarIdentity>().id, copy.GetComponent<WardrobeAvatarIdentity>().id);
         }
+
+        [Test] public void CopyClaimsLooksWhenTheOriginalIsNoLongerLoaded()
+        {
+            GiveLooks();
+            AvatarWardrobePresets.ReconcileIdentities();
+            var copy = Duplicate();
+            UnityEngine.Object.DestroyImmediate(avatar.gameObject);
+
+            AvatarWardrobePresets.ReconcileIdentities();
+
+            var copied = AvatarWardrobePresets.LooksOf(copy);
+            Assert.AreEqual(1, copied.Count);
+            Assert.AreEqual("First", copied[0].name);
+        }
+
+        [Test] public void DuplicateInAnotherSceneReceivesLooks()
+        {
+            GiveLooks();
+            AvatarWardrobePresets.ReconcileIdentities();
+            var other = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try
+            {
+                var copy = Duplicate();
+                SceneManager.MoveGameObjectToScene(copy.gameObject, other);
+
+                AvatarWardrobePresets.ReconcileIdentities();
+
+                var copied = AvatarWardrobePresets.LooksOf(copy);
+                Assert.AreEqual(1, copied.Count);
+                Assert.AreEqual("First", copied[0].name);
+                Assert.AreEqual(1, AvatarWardrobePresets.LooksOf(avatar).Count);
+            }
+            finally { EditorSceneManager.CloseScene(other, true); }
+        }
     }
 }

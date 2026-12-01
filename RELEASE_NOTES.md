@@ -1,6 +1,7 @@
-Looks follow a duplicated avatar.
+Looks now follow a copied avatar into other scenes.
 
-- When you duplicate an avatar that has Looks, the copy now gets the same Looks automatically: menu groups, assignments, generated menus and upload settings come along, and VRChat IDs stay blank. Before, you had to find "Copy Looks from another instance" in the upload panel.
-- Avatars with Looks carry a small hidden, editor-only marker so a copy can be recognised. Adding it marks the scene as changed once. A copy that already has its own Looks keeps them, and if the copy can't be matched (for example its Look folders are missing) Wardrobe says why in the Console and the manual copy still works.
+- A copy gets its Looks even when it lives in a different scene from the original, or when the original's scene is closed. Wardrobe remembers which avatar each copy came from in the project's Wardrobe settings.
+- "Copy Looks from another instance" in the upload panel now lists matching avatars from every open scene, not only the current one.
+- If a copy can't be matched, the Console says which avatar it was and why.
 
 View-only license; see LICENSE and THIRD_PARTY_NOTICES.md.

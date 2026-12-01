@@ -252,6 +252,16 @@ namespace OutfitToggleGenerator
             public List<WardrobePreset> commonPresets = new List<WardrobePreset>();
             public List<WardrobePreset> presets = new List<WardrobePreset>();
             public List<WardrobePresetAssignment> assignments = new List<WardrobePresetAssignment>();
+            // Which Look owner each avatar identity belongs to, so a copy can claim Looks while its original is closed.
+            public List<IdentityRecord> identities = new List<IdentityRecord>();
+        }
+
+        [Serializable]
+        private sealed class IdentityRecord
+        {
+            public string id = "";
+            public string baseKey = "";
+            public string sourceGuid = "";
         }
 
         internal sealed class PresetSaveResult
@@ -342,7 +352,7 @@ namespace OutfitToggleGenerator
             if (destinationKey == "none" || HasNamedPresets(file, destinationKey) || string.IsNullOrEmpty(sourceGuid)) return result;
             foreach (var avatar in candidates ?? Enumerable.Empty<VRCAvatarDescriptor>())
             {
-                if (avatar == null || avatar == destination || avatar.gameObject.scene != destination.gameObject.scene ||
+                if (avatar == null || avatar == destination ||
                     AvatarWardrobeCatalog.AvatarSourceGuid(avatar) != sourceGuid) continue;
                 var key = BaseKeyForAvatar(avatar);
                 var count = file.presets.Count(p => p != null && p.baseKey == key);
@@ -362,16 +372,24 @@ namespace OutfitToggleGenerator
         {
             if (destination == null || source == null || destination == source)
                 return new PresetCopyResult { message = "Choose another avatar as the preset source." };
+            return CopyPresets(destination, BaseKeyForAvatar(source), AvatarWardrobeCatalog.AvatarSourceGuid(source));
+        }
+
+        // The source is a Look owner key plus its avatar prefab, so the original need not be loaded or in the same
+        // scene: a copy opened anywhere can claim the Looks recorded for its identity.
+        internal static PresetCopyResult CopyPresets(VRCAvatarDescriptor destination, string sourceKey, string sourceGuid)
+        {
+            if (destination == null || string.IsNullOrEmpty(sourceKey) || sourceKey == "none")
+                return new PresetCopyResult { message = "Choose another avatar as the preset source." };
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return new PresetCopyResult { message = "Leave Play Mode before copying presets." };
-            if (destination.gameObject.scene != source.gameObject.scene)
-                return new PresetCopyResult { message = "Choose a source avatar from the same scene." };
             var destinationGuid = AvatarWardrobeCatalog.AvatarSourceGuid(destination);
-            if (string.IsNullOrEmpty(destinationGuid) || destinationGuid != AvatarWardrobeCatalog.AvatarSourceGuid(source))
+            if (string.IsNullOrEmpty(destinationGuid) || destinationGuid != sourceGuid)
                 return new PresetCopyResult { message = "Presets can only be copied between instances of the same avatar prefab." };
 
             var destinationKey = BaseKeyForAvatar(destination);
-            var sourceKey = BaseKeyForAvatar(source);
+            if (destinationKey == sourceKey)
+                return new PresetCopyResult { message = "Choose another avatar as the preset source." };
             var file = CloneFile(LoadFile());
             if (HasNamedPresets(file, destinationKey))
                 return new PresetCopyResult { message = "The selected avatar already has named presets. Copy was cancelled to avoid overwriting them." };
@@ -1137,6 +1155,8 @@ namespace OutfitToggleGenerator
             if (parsed.presets == null) parsed.presets = new List<WardrobePreset>();
             if (parsed.commonPresets == null) parsed.commonPresets = new List<WardrobePreset>();
             if (parsed.assignments == null) parsed.assignments = new List<WardrobePresetAssignment>();
+            if (parsed.identities == null) parsed.identities = new List<IdentityRecord>();
+            parsed.identities.RemoveAll(r => r == null || string.IsNullOrEmpty(r.id) || string.IsNullOrEmpty(r.baseKey));
             if (parsed.presets.Any(p => p == null || string.IsNullOrEmpty(p.id) || string.IsNullOrEmpty(p.baseKey)) ||
                 parsed.commonPresets.Any(p => p == null) || parsed.assignments.Any(a => a == null))
                 throw new InvalidDataException("Invalid wardrobe preset records.");
