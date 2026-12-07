@@ -402,6 +402,8 @@ namespace OutfitToggleGenerator
             if (resuming) return;
             var run = Load();
             if (run == null) return;
+            // The server sets the log path when it starts, which is after these first lines.
+            WardrobeLog.Initialize(Directory.GetParent(Application.dataPath).FullName);
             if (!ShouldResume(run, DateTime.UtcNow))
             {
                 WardrobeLog.Write("upload", "Dropped an old upload queue (" + run.pending.Count + " left).");
@@ -473,33 +475,55 @@ namespace OutfitToggleGenerator
         {
             var start = DateTime.UtcNow;
             bool openedPanel = false;
+            string lastDetail = null;
             while (!cancelRequested)
             {
                 if ((DateTime.UtcNow - start).TotalMinutes >= ReadyTimeoutMinutes)
-                    return "Unity was not ready in " + ReadyTimeoutMinutes + " minutes.";
-                string waiting = null;
+                    return "Unity was not ready in " + ReadyTimeoutMinutes + " minutes (still " + LowerFirst(lastDetail ?? "starting") + ").";
+                string waiting = null, detail = null;
                 if (EditorApplication.isCompiling || EditorApplication.isUpdating) waiting = "Waiting for Unity to load";
                 else
                 {
                     var avatar = ResolveAvatar(run);
-                    if (avatar == null) waiting = "Waiting for the avatar";
+                    if (avatar == null)
+                    {
+                        waiting = "Waiting for the avatar";
+                        detail = waiting + " in " + (string.IsNullOrEmpty(run.scenePath) ? "the open scene" : run.scenePath);
+                    }
                     else
                     {
                         AvatarWardrobeServer.SceneAvatar = avatar;
                         var readiness = ShiroTools.OutfitBatchUploader.WardrobeUploadReadinessError();
-                        if (readiness == null) return null;
+                        if (readiness == null)
+                        {
+                            WardrobeLog.Write("upload", "Ready to resume after " + (int)(DateTime.UtcNow - start).TotalSeconds + " s.");
+                            return null;
+                        }
                         waiting = "Waiting for the VRChat SDK";
+                        detail = waiting + ": " + readiness;
                         if (!openedPanel && (DateTime.UtcNow - start).TotalSeconds > 20 && !ShiroTools.OutfitBatchUploader.TryGetWardrobeBuilder(out _))
                         {
                             openedPanel = true;
+                            WardrobeLog.Write("upload", "Opening the VRChat SDK Control Panel to resume.");
                             EditorApplication.ExecuteMenuItem(ControlPanelMenu);
                         }
                     }
+                }
+                detail = detail ?? waiting;
+                if (detail != lastDetail)
+                {
+                    WardrobeLog.Write("upload", "Resume: " + WardrobeLog.Clean(detail) + " (" + (int)(DateTime.UtcNow - start).TotalSeconds + " s).");
+                    lastDetail = detail;
                 }
                 ShiroTools.OutfitBatchUploader.WebJobStage(job, waiting);
                 await Task.Delay(2000);
             }
             return null;
+        }
+
+        private static string LowerFirst(string value)
+        {
+            return string.IsNullOrEmpty(value) ? value : char.ToLowerInvariant(value[0]) + value.Substring(1);
         }
 
         private static VRCAvatarDescriptor ResolveAvatar(Run run)
