@@ -1098,13 +1098,14 @@ namespace ShiroTools
                         {
                             int left = ids.Count - i;
                             WebJobStage(jobId, string.Format("Restarting Unity ({0:0.#} GB)", gb));
+                            // Let the browser read the stage first: saving comes right before quitting, so
+                            // nothing changed in the meantime is lost.
+                            await Task.Delay(4000);
                             var failure = global::OutfitToggleGenerator.WardrobeUploadResume.BeginRestart(resume, gb, limit);
                             if (failure == null)
                             {
                                 OutfitToggleGenerator.WardrobeLog.Write("upload", string.Format("Restarting Unity at {0:0.#} GB (limit {1} GB); {2} Looks left.", gb, limit, left));
                                 restarting = true;
-                                // Let the browser read the stage once, then quit; the helper reopens the project.
-                                await Task.Delay(4000);
                                 global::OutfitToggleGenerator.WardrobeUploadResume.QuitEditor();
                                 return;
                             }

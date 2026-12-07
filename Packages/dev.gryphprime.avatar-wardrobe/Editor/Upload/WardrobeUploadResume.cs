@@ -294,6 +294,8 @@ namespace OutfitToggleGenerator
         {
             if (Application.isBatchMode) return "Restarting needs the Unity editor window.";
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "Unity is in play mode.";
+            var prefabError = SaveOpenPrefab();
+            if (prefabError != null) return prefabError;
             var sceneError = AvatarWardrobeUpload.SaveUploadSourceScenes();
             if (sceneError != null) return sceneError;
             AssetDatabase.SaveAssets();
@@ -311,6 +313,21 @@ namespace OutfitToggleGenerator
                 return error;
             }
             return null;
+        }
+
+        // A prefab open in Prefab Mode is not one of the loaded scenes, so it is saved on its own.
+        private static string SaveOpenPrefab()
+        {
+            try
+            {
+                var stage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+                if (stage == null || !stage.scene.isDirty) return null;
+                PrefabUtility.SaveAsPrefabAsset(stage.prefabContentsRoot, stage.assetPath, out bool saved);
+                if (!saved) return "Could not save the open prefab " + stage.assetPath + ".";
+                WardrobeLog.Write("upload", "Saved open prefab " + stage.assetPath);
+                return null;
+            }
+            catch (Exception error) { return "Could not save the open prefab: " + error.Message; }
         }
 
         internal static void QuitEditor() { EditorApplication.Exit(0); }
