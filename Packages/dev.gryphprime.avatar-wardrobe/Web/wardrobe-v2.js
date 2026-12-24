@@ -9,9 +9,9 @@
 
   /* ---------- Copy ---------- */
   var STR={
-    en:{thumbnail:"Thumbnail",thDefault:"Default",thDefaultTitle:"Default thumbnail",thCamera:"Camera",thImage:"Image",thOnUpload:"On upload",thReplace:"Replace",thKeep:"Keep",
-      thNewCamera:"New camera",thFromView:"From view",thChoose:"Choose image",thRender:"Render",thFreeze:"Use as image",thZoom:"Zoom",thEditDefault:"Edit default",
-      thFollows:"{0} · {1}",thImageType:"Use an image file",library:"Library",current:"Current",looks:"Looks",newLook:"New look",allLooks:"All looks",wardrobe:"Wardrobe",tools:"Tools",menuLayout:"Menu layout",avatarEditor:"Avatar editor",
+    en:{thKeep:"Keep",
+      thNewCamera:"New camera",thFromView:"From view",thChoose:"Choose image",
+      thImageType:"Use an image file",library:"Library",current:"Current",looks:"Looks",newLook:"New look",allLooks:"All looks",wardrobe:"Wardrobe",tools:"Tools",menuLayout:"Menu layout",avatarEditor:"Avatar editor",
       connecting:"Connecting…",settings:"Settings",search:"Search",compatible:"Compatible",all:"All",filter:"Filter",show:"Show",showDefault:"Catalog",
       showWorn:"Worn",showReview:"Review",showHidden:"Hidden",creator:"Creator",tag:"Tag",sort:"Sort",sortNewest:"Newest",sortUsed:"Recently used",
       sortName:"Name",hideNoPreview:"Hide no-preview",editTags:"Edit tags",reset:"Reset",typeAll:"All",typeOutfits:"Outfits",typeHair:"Hair",
@@ -37,11 +37,11 @@
       general:"General",language:"Language",auto:"Auto",itemSize:"Item size",lookSize:"Look size",updateAvail:"{0} available",whatsNew:"What's new",
       multipleLooks:"Multiple looks",baseAvatar:"Base avatar",automatic:"Automatic",maintenance:"Maintenance",reindex:"Reindex",clearCache:"Clear cache",
       regenToggles:"Regenerate toggles",migrate:"Migrate legacy presets",checkPreviews:"Check previews",help:"Help",reportProblem:"Report a problem",
-      classic:"Classic UI",unsavedScene:"Unsaved scene",version:"Version",newVersion:"Version {0}",wornIn:"Worn in {0}",copyN:"Copy {0}",
+      classic:"Classic UI",unsavedScene:"Unsaved scene",version:"Version",newVersion:"Version {0}",copyN:"Copy {0}",
       chooseCopy:"Choose a copy",uploadsBlocked:"Upload unavailable",noLooks:"No looks yet",undo:"Undo",copyLabel:"{0} · {1}",qWear:"Wearing…",qRemove:"Removing…",qSaving:"Saving…",lookNotCreated:"Look not created",qWaiting:"Waiting for Unity",savingN:"Saving {0}…",actWear:"Wear {0}",actRemove:"Remove {0}",switchLook:"Switch to {0}",renameQ:"Rename {0}",deleteQ:"Delete {0}",createQ:"New look {0}",settingsQ:"Settings · {0}",fitQ:"Fit · {0}",compatQ:"Mark compatible · {0}",groupQ:"New group {0}",waitChanges:"Waiting for {0} changes…",avatarChanged:"The avatar changed before this was applied",layout:"Layout",listView:"List",gridView:"Grid",colItems:"Items",colPlatforms:"Platforms",colStatus:"Status",colLast:"Last upload",uploaded:"Uploaded",itemsN:"{0} items",openLibrary:"Open in Library",avatarId:"Avatar ID",idPlaceholder:"Set on first upload",save:"Save",platformsQ:"Platforms · {0}",idQ:"Avatar ID · {0}",includeQ:"Selection · {0}",menuGroups:"Menu groups",noGroup:"No group",groupAssignQ:"Menu group · {0}",renameGroupQ:"Rename {0}",deleteGroupQ:"Delete {0}",deleteGroup:"Delete {0}? Its items stay worn.",noLookMatch:"No matching looks",lookDetails:"Look details",locate:"Show in Unity",noItemsLook:"Nothing in this look",groupItemsN:"{0} items",tabItems:"Items",newGroup:"New group",copyTo:"Copy to…",copyLook:"Copy {0}",copyLooks:"Copy {0} looks",toAvatar:"To",sameName:"Same name",addNew:"Add as new",addTo:"Add to it",copyBtn:"Copy",copyQ:"Copy to {0}",copied:"Copied to {1}",notCopiedN:"Not copied: {0}",otherVariantN:"Other variants: {0}",alreadyN:"Already there: {0}",cantCopyN:"Can't copy: {0}",noOtherAvatar:"No other avatar in the open scenes",details:"Details",useVariant:"Uses {0}",alreadyThere:"Already there",noVariant:"No variant for this avatar"},
-    ja:{thumbnail:"サムネイル",thDefault:"デフォルト",thDefaultTitle:"デフォルトのサムネイル",thCamera:"カメラ",thImage:"画像",thOnUpload:"アップロード時",thReplace:"更新",thKeep:"維持",
-      thNewCamera:"新しいカメラ",thFromView:"シーンビューから",thChoose:"画像を選択",thRender:"レンダリング",thFreeze:"画像として使う",thZoom:"ズーム",thEditDefault:"デフォルトを編集",
-      thFollows:"{0} · {1}",thImageType:"画像ファイルを使ってください",library:"ライブラリ",current:"現在",looks:"ルック",newLook:"新しいルック",allLooks:"すべてのルック",wardrobe:"ワードローブ",tools:"ツール",menuLayout:"メニュー配置",avatarEditor:"アバターエディター",
+    ja:{thKeep:"維持",
+      thNewCamera:"新しいカメラ",thFromView:"シーンビューから",thChoose:"画像を選択",
+      thImageType:"画像ファイルを使ってください",library:"ライブラリ",current:"現在",looks:"ルック",newLook:"新しいルック",allLooks:"すべてのルック",wardrobe:"ワードローブ",tools:"ツール",menuLayout:"メニュー配置",avatarEditor:"アバターエディター",
       connecting:"接続中…",settings:"設定",search:"検索",compatible:"対応",all:"すべて",filter:"フィルター",show:"表示",showDefault:"カタログ",
       showWorn:"着用中",showReview:"要確認",showHidden:"非表示",creator:"ショップ",tag:"タグ",sort:"並び順",sortNewest:"新しい順",sortUsed:"最近使った順",
       sortName:"名前",hideNoPreview:"プレビューなしを隠す",editTags:"タグを編集",reset:"リセット",typeAll:"すべて",typeOutfits:"衣装",typeHair:"髪",
@@ -67,7 +67,7 @@
       general:"一般",language:"言語",auto:"自動",itemSize:"アイテムサイズ",lookSize:"ルックのサイズ",updateAvail:"{0} が利用可能",whatsNew:"更新内容",
       multipleLooks:"複数のルック",baseAvatar:"素体",automatic:"自動",maintenance:"メンテナンス",reindex:"再インデックス",clearCache:"キャッシュを削除",
       regenToggles:"トグルを再生成",migrate:"旧プリセットを移行",checkPreviews:"プレビューを確認",help:"ヘルプ",reportProblem:"問題を報告",
-      classic:"従来の UI",unsavedScene:"未保存のシーン",version:"バージョン",newVersion:"バージョン {0}",wornIn:"{0} で着用中",copyN:"コピー {0}",
+      classic:"従来の UI",unsavedScene:"未保存のシーン",version:"バージョン",newVersion:"バージョン {0}",copyN:"コピー {0}",
       chooseCopy:"コピーを選択",uploadsBlocked:"アップロードできません",noLooks:"ルックがありません",undo:"元に戻す",copyLabel:"{0} · {1}",qWear:"着用中…",qRemove:"外しています…",qSaving:"保存中…",lookNotCreated:"ルックを作成できませんでした",qWaiting:"Unity を待っています",savingN:"{0} 件を保存中…",actWear:"{0} を着る",actRemove:"{0} を外す",switchLook:"{0} に切り替え",renameQ:"{0} の名前を変更",deleteQ:"{0} を削除",createQ:"ルックを作成: {0}",settingsQ:"設定 · {0}",fitQ:"フィット · {0}",compatQ:"対応にする · {0}",groupQ:"グループを作成: {0}",waitChanges:"{0} 件の変更を待っています…",avatarChanged:"適用前にアバターが変わりました",layout:"表示",listView:"リスト",gridView:"グリッド",colItems:"アイテム",colPlatforms:"プラットフォーム",colStatus:"状態",colLast:"最終アップロード",uploaded:"アップロード済み",itemsN:"{0} 件",openLibrary:"ライブラリで開く",avatarId:"アバター ID",idPlaceholder:"初回アップロード時に設定",save:"保存",platformsQ:"プラットフォーム · {0}",idQ:"アバター ID · {0}",includeQ:"選択 · {0}",menuGroups:"メニューグループ",noGroup:"グループなし",groupAssignQ:"メニューグループ · {0}",renameGroupQ:"{0} の名前を変更",deleteGroupQ:"{0} を削除",deleteGroup:"{0} を削除しますか？アイテムは着たままです。",noLookMatch:"一致するルックがありません",lookDetails:"ルックの詳細",locate:"Unity で表示",noItemsLook:"このルックには何もありません",groupItemsN:"{0} 件",tabItems:"アイテム",newGroup:"新しいグループ",copyTo:"コピー先…",copyLook:"{0} をコピー",copyLooks:"{0} 件のルックをコピー",toAvatar:"コピー先",sameName:"同じ名前",addNew:"新規に追加",addTo:"そこに追加",copyBtn:"コピー",copyQ:"{0} にコピー",copied:"{1} にコピーしました",notCopiedN:"{0} 件はコピーできませんでした",otherVariantN:"別バリエーション {0} 件",alreadyN:"{0} 件は追加済み",cantCopyN:"{0} 件はコピー不可",noOtherAvatar:"開いているシーンに他のアバターがありません",details:"詳細",useVariant:"{0} を使用",alreadyThere:"追加済み",noVariant:"このアバター用のバリエーションがありません"}
   };
   Object.assign(STR.en,{photo:"Photo",photos:"Photos",takePhoto:"Take photo",takePhotos:"Take photos",takeNew:"Take new photo",retake:"Retake",taking:"Taking photo…",photoStudio:"Photo studio",
@@ -76,13 +76,13 @@
     frFace:"Face",frBust:"Upper body",frBody:"Full body",frCamera:"Scene camera",noCamera:"Choose a camera from the scene, or add one.",refresh:"Refresh",rotate:"Rotate",move:"Move",
     pose:"Pose",expression:"Expression",light:"Light",background:"Background",animation:"Animation",useSelectedClip:"Use selected clip",ownClip:"Your animation",selectClip:"Select an animation clip in Unity's Project window first.",poseTime:"Time",
     hands:"Hands",noFaces:"This avatar has no expression animations.",direction:"Direction",brightness:"Brightness",gradient:"Gradient",color:"Color",image:"Image",topColor:"Top color",bottomColor:"Bottom color",
-    angle:"Angle",height:"Height",tilt:"Tilt",fov:"Field of view",sendPicture:"Update picture on VRChat",everyUpload:"Take a new photo on every upload",useForAll:"Use for all looks",allLooksSaved:"Looks without settings of their own now use this setup.",
+    angle:"Angle",height:"Height",tilt:"Tilt",fov:"Field of view",sendPicture:"Update picture on VRChat",everyUpload:"Take a new photo on every upload",useForAll:"Use setup for all looks",allLooksSaved:"Looks without settings of their own now use this setup.",
     po_stand:"Standing",po_hips:"Hands on hips",po_wave:"Wave",po_peace:"Peace",po_cheer:"Cheer",po_paws:"Cat paws",po_shy:"Shy",po_think:"Thinking",po_salute:"Salute",po_reach:"Reach out",po_scene:"As in scene",
     ha_:"From pose",ha_relaxed:"Relaxed",ha_open:"Open",ha_fist:"Fist",ha_peace:"Peace",ha_point:"Point",ha_thumbsup:"Thumbs up",ha_rock:"Rock",ha_gun:"Finger gun",
     li_soft:"Soft",li_studio:"Studio",li_dramatic:"Dramatic",li_warm:"Warm",li_neon:"Neon",li_scene:"As in scene",
     prevLook:"Previous look ([)",nextLook:"Next look (])",wearNew:"Wear in new look",wearIn:"Wear in {0}",addedTo:"{0} added to {1}.",addItems:"Add items",nameLook:"Look name",
     photosN:"Taking photo {0} of {1}",photosDone:"Photos taken: {0}.",photosKept:"Your own pictures were kept: {0}.",photosFailed:"Photos not taken: {0}.",noPhotoOne:"1 look has no photo.",noPhotoN:"{0} looks have no photo.",
-    sharedWith:"Shared with",sharedScenes:"Same VRChat avatar in {0}",separate:"Use separate avatar",separateQ:"Give {0} its own VRChat avatar? The next upload creates a new one, and the other scenes keep the current one.",
+    sharedWith:"Shared with",separate:"Use separate avatar",separateQ:"Give {0} its own VRChat avatar? The next upload creates a new one, and the other scenes keep the current one.",
     linkFound:"This look is already on VRChat from the scene {0}.",linkFoundOne:"1 look is already on VRChat from another scene.",linkFoundN:"{0} looks are already on VRChat from another scene.",useThatAvatar:"Update that avatar",keepSeparate:"Create a new one",
     useOther:"Use another look's avatar…",useOtherTitle:"Use another look's avatar",noLinks:"No other uploaded looks in this project.",linkQ:"VRChat avatar · {0}",vrcAvatar:"VRChat avatar"});
   Object.assign(STR.ja,{photo:"写真",photos:"写真",takePhoto:"写真を撮る",takePhotos:"写真を撮る",takeNew:"新しく撮る",retake:"撮り直す",taking:"撮影中…",photoStudio:"フォトスタジオ",
@@ -91,13 +91,13 @@
     frFace:"顔",frBust:"上半身",frBody:"全身",frCamera:"シーンカメラ",noCamera:"シーンのカメラを選ぶか、新しく追加してください。",refresh:"更新",rotate:"回転",move:"移動",
     pose:"ポーズ",expression:"表情",light:"ライト",background:"背景",animation:"アニメーション",useSelectedClip:"選択中のクリップを使う",ownClip:"自分のアニメーション",selectClip:"先に Unity の Project ウィンドウでアニメーションクリップを選択してください。",poseTime:"時間",
     hands:"手",noFaces:"このアバターには表情アニメーションがありません。",direction:"向き",brightness:"明るさ",gradient:"グラデーション",color:"単色",image:"画像",topColor:"上の色",bottomColor:"下の色",
-    angle:"角度",height:"高さ",tilt:"傾き",fov:"視野角",sendPicture:"VRChat の画像を更新",everyUpload:"アップロードごとに撮影",useForAll:"すべてのルックに使う",allLooksSaved:"個別の設定がないルックは、この設定を使います。",
+    angle:"角度",height:"高さ",tilt:"傾き",fov:"視野角",sendPicture:"VRChat の画像を更新",everyUpload:"アップロードごとに撮影",useForAll:"設定をすべてのルックに使う",allLooksSaved:"個別の設定がないルックは、この設定を使います。",
     po_stand:"立ち",po_hips:"腰に手",po_wave:"手を振る",po_peace:"ピース",po_cheer:"バンザイ",po_paws:"猫の手",po_shy:"照れ",po_think:"考える",po_salute:"敬礼",po_reach:"手を伸ばす",po_scene:"シーンのまま",
     ha_:"ポーズに合わせる",ha_relaxed:"自然",ha_open:"開く",ha_fist:"グー",ha_peace:"ピース",ha_point:"指さし",ha_thumbsup:"サムズアップ",ha_rock:"ロック",ha_gun:"指鉄砲",
     li_soft:"ソフト",li_studio:"スタジオ",li_dramatic:"ドラマチック",li_warm:"暖色",li_neon:"ネオン",li_scene:"シーンのまま",
     prevLook:"前のルック ([)",nextLook:"次のルック (])",wearNew:"新しいルックで着る",wearIn:"{0} で着る",addedTo:"{0} を {1} に追加しました。",addItems:"アイテムを追加",nameLook:"ルック名",
     photosN:"撮影中 {0} / {1}",photosDone:"{0} 件撮影しました。",photosKept:"自分の画像 {0} 件はそのままです。",photosFailed:"{0} 件は撮影できませんでした。",noPhotoOne:"1 件のルックに写真がありません。",noPhotoN:"{0} 件のルックに写真がありません。",
-    sharedWith:"共有中",sharedScenes:"{0} と同じ VRChat アバター",separate:"別のアバターにする",separateQ:"{0} を別の VRChat アバターにしますか？次のアップロードで新しく作成されます。他のシーンは今のアバターのままです。",
+    sharedWith:"共有中",separate:"別のアバターにする",separateQ:"{0} を別の VRChat アバターにしますか？次のアップロードで新しく作成されます。他のシーンは今のアバターのままです。",
     linkFound:"このルックはシーン {0} から VRChat にアップロード済みです。",linkFoundOne:"1 件のルックは別のシーンからアップロード済みです。",linkFoundN:"{0} 件のルックは別のシーンからアップロード済みです。",useThatAvatar:"そのアバターを更新",keepSeparate:"新しく作成",
     useOther:"別のルックのアバターを使う…",useOtherTitle:"別のルックのアバターを使う",noLinks:"このプロジェクトに他のアップロード済みルックはありません。",linkQ:"VRChat アバター · {0}",vrcAvatar:"VRChat アバター"});
   var langCode="en",langTable={},langList=[];
@@ -142,7 +142,9 @@
     top.appendChild(box);
     if(top!==document.body){toastWatch=toastWatch||new MutationObserver(placeToasts);toastWatch.observe(top,{childList:true});}
   }
-  document.addEventListener("close",function(e){if(e.target.contains(toastBox()))placeToasts();},true);
+  document.addEventListener("close",function(e){if(!e.target.contains(toastBox()))return;
+    // "Use new photo" and the like belong to the dialog that offered them.
+    toastBox().querySelectorAll(".toast.act").forEach(function(n){n.remove();});placeToasts();},true);
   function toast(message,type,action){
     if(!message)return;
     var node=document.createElement("div");node.className="toast "+(type||"");node.textContent=message;
@@ -706,6 +708,7 @@
       var nm=tr.querySelector(".lk-nm"),html=tape(r.id,r.name);
       if(nm._html!==html){nm._html=html;nm.innerHTML=html;}
       tr.querySelector(".lk-name").setAttribute("aria-pressed",String(r.id===inspId));
+      tr.querySelector(".thumb-s").className="thumb-s "+(tr.querySelector(".thumb-s").classList.contains("photo")?"photo ":"")+(tr.querySelector(".thumb-s").classList.contains("bare")?"bare ":"")+dotClass(r.id).replace("ldot","").trim();
       paintLookPic(tr.querySelector(".thumb-s"),r.id,root,1);
       // Phones show items and status under the name instead of in their own columns.
       var subLine=tr.querySelector(".lk-sub");R.text(subLine,[itemsText(counts[r.id]||0),f.status].filter(Boolean).join(" · "));subLine.classList.toggle("warn-t",f.warn);
@@ -753,7 +756,7 @@
     if(!renaming)setHtml(box.querySelector(".insp-head"),head);
     paintPhotoBlock(box.querySelector(".insp-photo"),id);
     var acts=(common?'':'<button type="button" class="btn btn-primary" data-a="upload"'+(!connected||!(S&&S.avatarInstanceId)?" disabled":"")+'>'+esc(T("uploadLook"))+'</button>')+
-      '<button type="button" class="btn" data-a="library">'+icon("i-plus")+esc(T("addItems"))+'</button>'+(common?'':'<button type="button" class="btn" data-a="play">'+esc(LT("ui.test.in.play.mode"))+'</button>');
+      '<button type="button" class="btn" data-a="library">'+icon("i-plus")+esc(T("addItems"))+'</button>'+(common?'':'<button type="button" class="btn play-test" data-a="play">'+esc(LT("ui.test.in.play.mode"))+'</button>');
     setHtml(box.querySelector(".insp-acts"),acts);
     paintInspUpload(box.querySelector(".insp-up"),id,f);
     // Tabs: Items · Menu groups.
@@ -1914,7 +1917,7 @@
     box.hidden=false;
     if(!box.firstChild){
       box.classList.add("photo-block");
-      box.innerHTML='<button type="button" class="ph-well"><span class="ph-pic"></span><span class="ph-wait" hidden>'+spinner()+'</span></button><div class="ph-acts"><button type="button" class="btn sm" data-p="take">'+icon("i-camera")+'<span></span></button><button type="button" class="btn btn-ghost sm" data-p="studio"></button></div>';
+      box.innerHTML='<button type="button" class="ph-well"><span class="ph-pic"></span><span class="ph-wait" hidden>'+spinner()+'</span></button><div class="ph-acts"><button type="button" class="btn sm" data-p="take">'+icon("i-camera")+'<span></span></button><button type="button" class="btn sm" data-p="studio"></button></div>';
       box.onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.p==="take")takePhoto(box._look);else openStudio(box._look);};
     }
     box._look=id;var bp=batchPreset(realLook(id)),busy=!!photoBusy[realLook(id)],take=box.querySelector('[data-p="take"]'),well=box.querySelector(".ph-well"),off=!connected||(S&&S.bridgeOnline===false);
@@ -1922,7 +1925,7 @@
     well.setAttribute("aria-label",T("photoStudio")+" · "+lookName(id));well.disabled=off;
     box.querySelector(".ph-wait").hidden=!busy;take.disabled=busy||off||!!photoRun;take.hidden=!!(bp&&bp.ownPicture);
     R.text(take.querySelector("span"),busy?T("taking"):retakes(bp)?T("retake"):T("takePhoto"));
-    var st=box.querySelector('[data-p="studio"]');st.disabled=off;st.classList.toggle("btn-ghost",!take.hidden);R.text(st,T("photoStudio"));
+    var st=box.querySelector('[data-p="studio"]');st.disabled=off;R.text(st,T("photoStudio"));
   }
   function retakes(bp){return bp&&bp.cover&&!bp.ownPicture&&bp.thumbSource==="image"?bp.cover:"";}
   function shootLook(id){

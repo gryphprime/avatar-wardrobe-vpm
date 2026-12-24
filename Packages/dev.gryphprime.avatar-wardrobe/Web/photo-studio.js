@@ -226,10 +226,8 @@
     function paintTools(){
       var box=$("psTools"),p=shown();
       if(p){
-        box.innerHTML=(p.own&&p.current?'<label class="ps-zoom"><span>'+esc(T("zoom"))+'</span><input type="range" id="psZoom" min="1" max="4" step="0.01" value="'+Math.min(4,p.cropZoom||1)+'"></label>':'<span class="sub">'+esc(p.own?T("yourPicture"):p.taken||"")+'</span>')+'<span class="grow"></span>'+
-          '<a class="btn btn-ghost sm" href="'+esc(photoUrl(p.file))+'" download="'+esc(ctx.lookName(st.id).replace(/[\\/:*?"<>|]/g,"_"))+(/\.png$/.test(p.file)?".png":".jpg")+'">'+esc(T("download"))+'</a><button type="button" class="btn btn-ghost sm btn-danger" id="psRemove"'+(st.busy?" disabled":"")+'>'+esc(T("remove"))+'</button>';
+        box.innerHTML=(p.own&&p.current?'<label class="ps-zoom"><span>'+esc(T("zoom"))+'</span><input type="range" id="psZoom" min="1" max="4" step="0.01" value="'+Math.min(4,p.cropZoom||1)+'"></label>':'<span class="sub">'+esc(p.own?T("yourPicture"):p.taken||"")+'</span>');
         if($("psZoom"))$("psZoom").oninput=function(){if(st.crop){setCrop({cx:st.crop.cx,cy:st.crop.cy,zoom:Number(this.value)});saveCropSoon();}};
-        $("psRemove").onclick=function(){removePhoto(p);};
         return;
       }
       box.innerHTML=seg("framing",[["face",T("frFace")],["bust",T("frBust")],["body",T("frBody")],["camera",T("frCamera")]],st.s.framing)+'<span class="grow"></span>'+
@@ -270,7 +268,7 @@
     function tabs(){return st.s.framing==="camera"?[["camera",T("camera")]]:[["pose",T("pose")],["face",T("expression")],["light",T("light")],["bg",T("background")],["camera",T("camera")]];}
     function paintTabs(){
       var list=tabs();if(!list.some(function(t){return t[0]===st.tab;}))st.tab=list[0][0];
-      $("psRight").classList.toggle("off",!live());$("psTabs").inert=$("psPane").inert=!live();
+      $("psRight").classList.toggle("off",!live());
       $("psTabs").innerHTML=list.map(function(t){return '<button type="button" role="tab" class="tab'+(st.tab===t[0]?" on":"")+'" aria-selected="'+(st.tab===t[0])+'" data-tab="'+t[0]+'">'+esc(t[1])+'</button>';}).join("");
       $("psTabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b||b.dataset.tab===st.tab)return;st.tab=b.dataset.tab;paintTabs();paintPane();$("psPane").scrollTop=0;};
     }
@@ -280,6 +278,7 @@
     function syncSliders(){dlg.querySelectorAll("#psPane [data-k]").forEach(function(n){if(n!==document.activeElement){var v=st.s[n.dataset.k];n.value=n.dataset.k==="yaw"?wrapYaw(v):v;}});}
     function wireSliders(root){root.querySelectorAll("[data-k]").forEach(function(n){n.oninput=function(){var f={};f[n.dataset.k]=Number(n.value);change(f);};});}
     function name(prefix,id){var key=prefix+id,v=T(key);return v===key?id:v;}
+    function paneCue(){var p=$("psPane");if(p)p.classList.toggle("more-b",p.scrollTop+p.clientHeight<p.scrollHeight-4);}
     function paintPane(){
       var pane=$("psPane"),s=st.s,o=st.d.studio||{},html="";
       if(st.watch)st.watch.disconnect();st.queue=[];
@@ -305,7 +304,7 @@
         html='<label class="ps-row"><span>'+esc(T("frCamera"))+'</span><select id="psCam">'+(s.camera?'':'<option value="">'+esc(T("none"))+'</option>')+cams.map(function(c){return '<option value="'+esc(c.id||c.reference)+'"'+(c.id&&c.id===s.camera?" selected":"")+'>'+esc(c.path)+'</option>';}).join("")+'</select></label>'+
           '<div class="ps-row ps-btns"><button type="button" class="btn sm" id="psCamNew">'+esc(T("thNewCamera"))+'</button><button type="button" class="btn sm" id="psCamView">'+esc(T("thFromView"))+'</button><button type="button" class="btn sm" id="psCamShot"'+(s.camera?"":" disabled")+'>'+esc(T("refresh"))+'</button></div>';
       }else html=slider("yaw",T("angle"),-180,180,1,wrapYaw(s.yaw))+slider("pitch",T("height"),-60,60,1,s.pitch)+slider("zoom",T("zoom"),.3,4,.01,s.zoom)+slider("roll",T("tilt"),-45,45,1,s.roll)+slider("fov",T("fov"),8,80,1,s.fov);
-      pane.innerHTML=html;wireSliders(pane);
+      pane.innerHTML=html;wireSliders(pane);paneCue();pane.onscroll=paneCue;
       pane.onclick=function(e){
         var b=e.target.closest("[data-pose],[data-face],[data-light],[data-sw]");if(!b)return;
         if(b.dataset.sw!=null){var w=SWATCHES[+b.dataset.sw];change({color:w[0],color2:w[1]});paintPane();return;}
@@ -403,7 +402,8 @@
         (p.current?'':'<button type="button" class="btn btn-primary" id="psUse"'+off+'>'+esc(T("usePhoto"))+'</button>');
       else if(st.replacing)html='<button type="button" class="btn" id="psTake"'+off+'>'+esc(T("takeNew"))+'</button>'+primary("psReplace",T("retake"),"retake");
       else html=primary("psTake",T("takePhoto"),"take");
-      foot.innerHTML=(p?'':'<button type="button" class="btn btn-ghost" id="psAll"'+off+'>'+esc(T("useForAll"))+'</button>')+'<span class="grow ps-note warn-t" role="status">'+esc(st.note||"")+'</span>'+html;
+      foot.innerHTML=(p?'<a class="btn btn-ghost" href="'+esc(photoUrl(p.file))+'" download="'+esc(ctx.lookName(st.id).replace(/[\\/:*?"<>|]/g,"_"))+(/\.png$/.test(p.file)?".png":".jpg")+'">'+esc(T("download"))+'</a><button type="button" class="btn btn-ghost btn-danger" id="psRemove"'+(st.busy?" disabled":"")+'>'+esc(T("remove"))+'</button>':'<button type="button" class="btn" id="psAll"'+off+'>'+esc(T("useForAll"))+'</button>')+'<span class="grow ps-note warn-t" role="status">'+esc(st.note||"")+'</span>'+html;
+      if($("psRemove"))$("psRemove").onclick=function(){removePhoto(p);};
       if($("psAll"))$("psAll").onclick=forEveryLook;
       if($("psTake"))$("psTake").onclick=function(){st.replacing="";take("",st.s);};
       if($("psReplace"))$("psReplace").onclick=function(){take(st.replacing,st.s);};
