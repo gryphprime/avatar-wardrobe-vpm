@@ -70,6 +70,36 @@
       classic:"従来の UI",unsavedScene:"未保存のシーン",version:"バージョン",newVersion:"バージョン {0}",wornIn:"{0} で着用中",copyN:"コピー {0}",
       chooseCopy:"コピーを選択",uploadsBlocked:"アップロードできません",noLooks:"ルックがありません",undo:"元に戻す",copyLabel:"{0} · {1}",qWear:"着用中…",qRemove:"外しています…",qSaving:"保存中…",lookNotCreated:"ルックを作成できませんでした",qWaiting:"Unity を待っています",savingN:"{0} 件を保存中…",actWear:"{0} を着る",actRemove:"{0} を外す",switchLook:"{0} に切り替え",renameQ:"{0} の名前を変更",deleteQ:"{0} を削除",createQ:"ルックを作成: {0}",settingsQ:"設定 · {0}",fitQ:"フィット · {0}",compatQ:"対応にする · {0}",groupQ:"グループを作成: {0}",waitChanges:"{0} 件の変更を待っています…",avatarChanged:"適用前にアバターが変わりました",layout:"表示",listView:"リスト",gridView:"グリッド",colItems:"アイテム",colPlatforms:"プラットフォーム",colStatus:"状態",colLast:"最終アップロード",uploaded:"アップロード済み",itemsN:"{0} 件",openLibrary:"ライブラリで開く",avatarId:"アバター ID",idPlaceholder:"初回アップロード時に設定",save:"保存",platformsQ:"プラットフォーム · {0}",idQ:"アバター ID · {0}",includeQ:"選択 · {0}",menuGroups:"メニューグループ",noGroup:"グループなし",groupAssignQ:"メニューグループ · {0}",renameGroupQ:"{0} の名前を変更",deleteGroupQ:"{0} を削除",deleteGroup:"{0} を削除しますか？アイテムは着たままです。",noLookMatch:"一致するルックがありません",lookDetails:"ルックの詳細",locate:"Unity で表示",noItemsLook:"このルックには何もありません",groupItemsN:"{0} 件",tabItems:"アイテム",newGroup:"新しいグループ",copyTo:"コピー先…",copyLook:"{0} をコピー",copyLooks:"{0} 件のルックをコピー",toAvatar:"コピー先",sameName:"同じ名前",addNew:"新規に追加",addTo:"そこに追加",copyBtn:"コピー",copyQ:"{0} にコピー",copied:"{1} にコピーしました",notCopiedN:"{0} 件はコピーできませんでした",otherVariantN:"別バリエーション {0} 件",alreadyN:"{0} 件は追加済み",cantCopyN:"{0} 件はコピー不可",noOtherAvatar:"開いているシーンに他のアバターがありません",details:"詳細",useVariant:"{0} を使用",alreadyThere:"追加済み",noVariant:"このアバター用のバリエーションがありません"}
   };
+  Object.assign(STR.en,{photo:"Photo",photos:"Photos",takePhoto:"Take photo",takePhotos:"Take photos",takeNew:"Take new photo",retake:"Retake",taking:"Taking photo…",photoStudio:"Photo studio",
+    livePreview:"Live preview",yourPicture:"Your picture",addPicture:"Add picture",usePhoto:"Use photo",useNewPhoto:"Use new photo",inUse:"In use",adjust:"Adjust",download:"Download",camera:"Camera",zoom:"Zoom",
+    ownKept:"The new photo is in the album. Your own picture is still in use.",removePhotoQ:"Remove this photo?",removePictureQ:"Remove your picture from this look?",shotFailed:"Unity couldn't take the photo.",
+    frFace:"Face",frBust:"Upper body",frBody:"Full body",frCamera:"Scene camera",noCamera:"Choose a camera from the scene, or add one.",refresh:"Refresh",rotate:"Rotate",move:"Move",
+    pose:"Pose",expression:"Expression",light:"Light",background:"Background",animation:"Animation",useSelectedClip:"Use selected clip",ownClip:"Your animation",selectClip:"Select an animation clip in Unity's Project window first.",poseTime:"Time",
+    hands:"Hands",noFaces:"This avatar has no expression animations.",direction:"Direction",brightness:"Brightness",gradient:"Gradient",color:"Color",image:"Image",topColor:"Top color",bottomColor:"Bottom color",
+    angle:"Angle",height:"Height",tilt:"Tilt",fov:"Field of view",sendPicture:"Update picture on VRChat",everyUpload:"Take a new photo on every upload",useForAll:"Use for all looks",allLooksSaved:"Looks without settings of their own now use this setup.",
+    po_stand:"Standing",po_hips:"Hands on hips",po_wave:"Wave",po_peace:"Peace",po_cheer:"Cheer",po_paws:"Cat paws",po_shy:"Shy",po_think:"Thinking",po_salute:"Salute",po_reach:"Reach out",po_scene:"As in scene",
+    ha_:"From pose",ha_relaxed:"Relaxed",ha_open:"Open",ha_fist:"Fist",ha_peace:"Peace",ha_point:"Point",ha_thumbsup:"Thumbs up",ha_rock:"Rock",ha_gun:"Finger gun",
+    li_soft:"Soft",li_studio:"Studio",li_dramatic:"Dramatic",li_warm:"Warm",li_neon:"Neon",li_scene:"As in scene",
+    prevLook:"Previous look ([)",nextLook:"Next look (])",wearNew:"Wear in new look",wearIn:"Wear in {0}",addedTo:"{0} added to {1}.",addItems:"Add items",nameLook:"Look name",
+    photosN:"Taking photo {0} of {1}",photosDone:"Photos taken: {0}.",photosKept:"Your own pictures were kept: {0}.",photosFailed:"Photos not taken: {0}.",noPhotoOne:"1 look has no photo.",noPhotoN:"{0} looks have no photo.",
+    sharedWith:"Shared with",sharedScenes:"Same VRChat avatar in {0}",separate:"Use separate avatar",separateQ:"Give {0} its own VRChat avatar? The next upload creates a new one, and the other scenes keep the current one.",
+    linkFound:"This look is already on VRChat from the scene {0}.",linkFoundOne:"1 look is already on VRChat from another scene.",linkFoundN:"{0} looks are already on VRChat from another scene.",useThatAvatar:"Update that avatar",keepSeparate:"Create a new one",
+    useOther:"Use another look's avatar…",useOtherTitle:"Use another look's avatar",noLinks:"No other uploaded looks in this project.",linkQ:"VRChat avatar · {0}",vrcAvatar:"VRChat avatar"});
+  Object.assign(STR.ja,{photo:"写真",photos:"写真",takePhoto:"写真を撮る",takePhotos:"写真を撮る",takeNew:"新しく撮る",retake:"撮り直す",taking:"撮影中…",photoStudio:"フォトスタジオ",
+    livePreview:"ライブプレビュー",yourPicture:"自分の画像",addPicture:"画像を追加",usePhoto:"この写真を使う",useNewPhoto:"新しい写真を使う",inUse:"使用中",adjust:"調整",download:"ダウンロード",camera:"カメラ",zoom:"ズーム",
+    ownKept:"新しい写真をアルバムに追加しました。自分の画像はそのまま使われます。",removePhotoQ:"この写真を削除しますか？",removePictureQ:"このルックから自分の画像を削除しますか？",shotFailed:"Unity で撮影できませんでした。",
+    frFace:"顔",frBust:"上半身",frBody:"全身",frCamera:"シーンカメラ",noCamera:"シーンのカメラを選ぶか、新しく追加してください。",refresh:"更新",rotate:"回転",move:"移動",
+    pose:"ポーズ",expression:"表情",light:"ライト",background:"背景",animation:"アニメーション",useSelectedClip:"選択中のクリップを使う",ownClip:"自分のアニメーション",selectClip:"先に Unity の Project ウィンドウでアニメーションクリップを選択してください。",poseTime:"時間",
+    hands:"手",noFaces:"このアバターには表情アニメーションがありません。",direction:"向き",brightness:"明るさ",gradient:"グラデーション",color:"単色",image:"画像",topColor:"上の色",bottomColor:"下の色",
+    angle:"角度",height:"高さ",tilt:"傾き",fov:"視野角",sendPicture:"VRChat の画像を更新",everyUpload:"アップロードごとに撮影",useForAll:"すべてのルックに使う",allLooksSaved:"個別の設定がないルックは、この設定を使います。",
+    po_stand:"立ち",po_hips:"腰に手",po_wave:"手を振る",po_peace:"ピース",po_cheer:"バンザイ",po_paws:"猫の手",po_shy:"照れ",po_think:"考える",po_salute:"敬礼",po_reach:"手を伸ばす",po_scene:"シーンのまま",
+    ha_:"ポーズに合わせる",ha_relaxed:"自然",ha_open:"開く",ha_fist:"グー",ha_peace:"ピース",ha_point:"指さし",ha_thumbsup:"サムズアップ",ha_rock:"ロック",ha_gun:"指鉄砲",
+    li_soft:"ソフト",li_studio:"スタジオ",li_dramatic:"ドラマチック",li_warm:"暖色",li_neon:"ネオン",li_scene:"シーンのまま",
+    prevLook:"前のルック ([)",nextLook:"次のルック (])",wearNew:"新しいルックで着る",wearIn:"{0} で着る",addedTo:"{0} を {1} に追加しました。",addItems:"アイテムを追加",nameLook:"ルック名",
+    photosN:"撮影中 {0} / {1}",photosDone:"{0} 件撮影しました。",photosKept:"自分の画像 {0} 件はそのままです。",photosFailed:"{0} 件は撮影できませんでした。",noPhotoOne:"1 件のルックに写真がありません。",noPhotoN:"{0} 件のルックに写真がありません。",
+    sharedWith:"共有中",sharedScenes:"{0} と同じ VRChat アバター",separate:"別のアバターにする",separateQ:"{0} を別の VRChat アバターにしますか？次のアップロードで新しく作成されます。他のシーンは今のアバターのままです。",
+    linkFound:"このルックはシーン {0} から VRChat にアップロード済みです。",linkFoundOne:"1 件のルックは別のシーンからアップロード済みです。",linkFoundN:"{0} 件のルックは別のシーンからアップロード済みです。",useThatAvatar:"そのアバターを更新",keepSeparate:"新しく作成",
+    useOther:"別のルックのアバターを使う…",useOtherTitle:"別のルックのアバターを使う",noLinks:"このプロジェクトに他のアップロード済みルックはありません。",linkQ:"VRChat アバター · {0}",vrcAvatar:"VRChat アバター"});
   var langCode="en",langTable={},langList=[];
   function fmt(v,args){for(var a=0;a<args.length;a++)v=v.split("{"+a+"}").join(args[a]==null?"":args[a]);return v;}
   function T(key){var v=(STR[langCode]&&STR[langCode][key])||STR.en[key]||langTable[key]||key;return fmt(v,Array.prototype.slice.call(arguments,1));}
@@ -101,11 +131,28 @@
   function api(path,options){return R.request(path,options);}
   function icon(id,cls){return '<svg class="i'+(cls?" "+cls:"")+'" aria-hidden="true"><use href="#'+id+'"/></svg>';}
   function spinner(){return '<svg class="i spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>';}
-  var activityLog=[];
-  function toast(message,type){
+  var activityLog=[],toastNode=null,toastWatch=null;
+  function toastBox(){return toastNode||(toastNode=$("toasts"));}
+  // A dialog covers the page and blocks clicks outside it, so messages live in the open dialog. They survive the
+  // dialog painting itself again, and go back to the page when it closes.
+  function placeToasts(){
+    var top=Array.from(document.querySelectorAll("dialog[open]")).pop()||document.body,box=toastBox();
+    if(box.parentNode===top)return;
+    if(toastWatch)toastWatch.disconnect();
+    top.appendChild(box);
+    if(top!==document.body){toastWatch=toastWatch||new MutationObserver(placeToasts);toastWatch.observe(top,{childList:true});}
+  }
+  document.addEventListener("close",function(e){if(e.target.contains(toastBox()))placeToasts();},true);
+  function toast(message,type,action){
     if(!message)return;
     var node=document.createElement("div");node.className="toast "+(type||"");node.textContent=message;
-    $("toasts").appendChild(node);setTimeout(function(){node.remove();},type==="err"?8000:5000);
+    if(action){
+      var b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent=action.label;b.onclick=function(){node.remove();action.act();};node.appendChild(b);
+      // One action at a time: an older "Undo" would undo something else than the last step.
+      toastBox().querySelectorAll(".toast.act").forEach(function(n){n.remove();});node.classList.add("act");
+    }
+    // A dialog covers the page; messages go on top of it.
+    placeToasts();toastBox().appendChild(node);setTimeout(function(){node.remove();},type==="err"||action?8000:5000);
     activityLog.unshift({id:Date.now()+":"+activityLog.length,message:message,type:type||"",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
     activityLog=activityLog.slice(0,30);if(!$("activityPop").hidden)paintActivity();
   }
@@ -253,10 +300,19 @@
   function realLook(text){return String(text).replace(STAND_IN,function(t){return newLooks[t]||t;});}
   function entryUrl(e){return realLook(typeof e.url==="function"?e.url():e.url);}
   function missingLook(e){var m=entryUrl(e).match(STAND_IN);return m?m[0]:null;}
+  // select: the page moves to the new Look at once, and Unity shows it as soon as it exists.
   function createLook(name,select,onDone){
-    var stand="new~"+(++newLookSeq);
-    return enqueue({label:T("createQ",name),look:{id:stand,create:name},url:"/api/preset_save?name="+encodeURIComponent(name)+(select?"":"&select=0"),
-      onDone:function(r){if(r.id)adoptLook(stand,String(r.id));if(onDone)onDone(r);}});
+    var stand="new~"+(++newLookSeq),previous=scope;
+    var e=enqueue({label:T("createQ",name),look:{id:stand,create:name},shows:!!select,url:"/api/preset_save?name="+encodeURIComponent(name)+(select?"":"&select=0"),
+      onDone:function(r){if(r.id)adoptLook(stand,String(r.id));if(onDone)onDone(r);loadBatchState(true);},
+      onFail:function(){if(scope===stand)moveScope(previous);}});
+    if(select)moveScope(stand);
+    return e;
+  }
+  function uniqueLookName(base){
+    var names=new Set(presets().map(function(p){return p.name.toLocaleLowerCase();})),name=base,n=1;
+    while(names.has(name.toLocaleLowerCase()))name=base+" "+(++n);
+    return name;
   }
   function adoptLook(stand,id){
     newLooks[stand]=id;
@@ -265,10 +321,10 @@
       if(e.scope===stand)e.scope=id;
       if(e.look&&!e.look.create&&e.look.id===stand)e.look.id=id;
     });
-    if(scope===stand)scope=id;
+    if(scope===stand){scope=id;workflowRevision++;}
+    if(renaming&&renaming.id===stand)renaming.id=id;
     if(picked.delete(stand)){picked.add(id);savePicked();}
     if(includeWant[stand]){includeWant[id]=includeWant[stand];delete includeWant[stand];}
-    if(inspId===stand){inspId=id;R.store("wardrobeV2.inspLook",id);}
     if(item&&item.dest===stand){
       item.dest=id;var opt=$("itLook")&&Array.from($("itLook").options).find(function(o){return o.value===stand;});if(opt)opt.value=id;
       loadMemberships(true);
@@ -339,7 +395,7 @@
   function pendingFor(guid,target){
     return outbox.find(function(e){return ACTIVE[e.state]&&e.effect&&e.effect.guid===guid&&e.effect.target===target;})||null;
   }
-  function lookPending(){return outbox.some(function(e){return ACTIVE[e.state]&&e.key==="look";});}
+  function lookPending(){return outbox.some(function(e){return ACTIVE[e.state]&&(e.key==="look"||e.shows);});}
   // The server's worn list plus queued wears/removes, so every view shows the result at once.
   var installedRaw=[],installedFreshAt=0,pendingFamilies=new Set();
   function applyOverlay(){
@@ -398,7 +454,7 @@
         scope=multi?(s.selectedPreset||"common"):"common";
         if(scope!=="common"&&!presets().some(function(p){return p.id===scope;}))scope="common";
       }
-      if(multi&&!batchAsked){batchAsked=true;loadBatchState(true);}
+      if(multi&&(!batchAsked||avatarChanged)){batchAsked=true;loadBatchState(true);}
       warmGroups();
       var nextPreviews=[s.session||"",s.epoch||"",s.previewEpoch||0].join("|");
       if(nextPreviews!==previewContext){previewContext=nextPreviews;previews.reset(nextPreviews);previews.resume();}
@@ -486,7 +542,7 @@
     paintHead();
     if(!$("lookPop").hidden)paintLookPop();
     if(currentView==="looks")paintLooks();
-    paintAccent();
+    paintStrip();paintAccent();
   }
   $("toolsBtn").onclick=function(){
     var items=[];
@@ -553,7 +609,7 @@
 
   // Looks page: a list (or square cards) of every look, and an inspector for the one picked.
   // A look's checkbox is its "include in upload" setting, saved in Unity, so it survives reloads.
-  var looksLayout=stored("wardrobeV2.looksLayout","list")==="grid"?"grid":"list",looksQuery="",inspId=stored("wardrobeV2.inspLook","common"),inspTab="items";
+  var looksLayout=stored("wardrobeV2.looksLayout","grid")==="list"?"list":"grid",looksQuery="",inspId="common",inspTab="items";
   var includeWant={},includeSeq=0,idDrafts={},idErrors={};
   function included(id){var w=includeWant[id];if(w)return w.on;var bp=batchPreset(realLook(id));return bp?!!bp.include:picked.has(id);}
   function pickedIds(){return presets().filter(function(p){return included(p.id);}).map(function(p){return p.id;});}
@@ -582,6 +638,23 @@
     if(guids.length<=4)return guids.concat(["","","",""]).slice(0,4);
     return guids.slice(0,3).concat(["+"+(guids.length-3)]);
   }
+  // A look's picture: its photo, else what it wears (one item, or four in a square).
+  function coverOf(id){var bp=id==="common"?null:batchPreset(realLook(id));return bp&&bp.cover?bp:null;}
+  function photoImg(file,crop){return '<img class="crop" alt="" draggable="false" loading="lazy" data-cx="'+crop.cx+'" data-cy="'+crop.cy+'" data-zoom="'+crop.zoom+'" src="/api/look_photo?file='+encodeURIComponent(file)+'">';}
+  function paintLookPic(node,id,root,cells){
+    var bp=coverOf(id),sig;
+    if(bp){
+      sig=["photo",bp.cover,bp.coverX,bp.coverY,bp.coverZoom].join("|");if(node._pic===sig)return;
+      node._pic=sig;node.classList.add("photo");node.classList.remove("bare");node.innerHTML=photoImg(bp.cover,{cx:bp.coverX,cy:bp.coverY,zoom:bp.coverZoom});bindCrops(node);return;
+    }
+    var list=lookCells(id);if(cells===1)list=list.slice(0,1);else if(cells==="row"&&list[0])list=list.filter(Boolean);sig=cells+"|"+list.join("|");if(node._pic===sig)return;
+    node._pic=sig;node.innerHTML="";node.classList.remove("photo");node.classList.toggle("bare",!list[0]);
+    if(!list[0]){node.innerHTML=icon("i-hanger","glyph");return;}
+    list.forEach(function(g){
+      var span=document.createElement("span");if(g.charAt(0)==="+"){span.className="more-n";span.textContent=g;}
+      node.appendChild(span);if(g&&g.charAt(0)!=="+")previews.observe(span,g,{priority:2,root:root});
+    });
+  }
   function itemsText(n){return n===1?T("itemN"):T("itemsN",n);}
   function platformsOf(bp){return bp?[bp.win?"Windows":"",bp.and?"Android":"",bp.ios?"iOS":""].filter(Boolean):[];}
   function lookFacts(id){
@@ -594,15 +667,15 @@
     var q=looksQuery.trim().toLocaleLowerCase();
     return lookRows().filter(function(r){return !q||r.name.toLocaleLowerCase().indexOf(q)>=0;});
   }
+  // Picking a look anywhere shows it in Unity: the page, the scene and the inspector are always on the same one.
   function inspect(id){
-    if(inspId===id&&!$("lookInsp").hidden)return;
-    inspId=id;R.store("wardrobeV2.inspLook",id);paintLooks();
+    selectLook(id);
     if(innerWidth<=760)$("lookInsp").scrollIntoView({block:"start"});
   }
-  function openInLibrary(id){selectLook(id);}
+  function openInLibrary(id){selectLook(id);setView("wardrobe");}
   function paintLooks(){
     if(currentView!=="looks")return;
-    if(!lookRows().some(function(r){return r.id===inspId;}))inspId="common";
+    inspId=effectiveScope();
     var rows=shownLooks(),counts=lookCounts(),cur=effectiveScope(),root=$("looksScroll"),list=looksLayout==="list";
     $("looksAsList").classList.toggle("on",list);$("looksAsGrid").classList.toggle("on",!list);
     $("looksAsList").setAttribute("aria-pressed",String(list));$("looksAsGrid").setAttribute("aria-pressed",String(!list));
@@ -611,7 +684,7 @@
     if(list)paintLookRows(rows,counts,cur,root);else paintLookCards(rows,counts,cur,root);
     var ids=pickedIds(),n=ids.length,total=presets().length;
     $("selbar").hidden=!n;R.text($("selN"),T("selectedN",n));
-    var go=$("selUpload");R.text(go,n===1?T("uploadLook"):T("uploadLooks",n));go.disabled=!connected||!(S&&S.avatarInstanceId);$("selCopy").disabled=go.disabled;
+    var go=$("selUpload");R.text(go,n===1?T("uploadLook"):T("uploadLooks",n));go.disabled=!connected||!(S&&S.avatarInstanceId);$("selCopy").disabled=go.disabled;$("selPhotos").disabled=go.disabled||!!photoRun;
     var all=$("looksAllBox");all.checked=!!total&&n===total;all.indeterminate=n>0&&n<total;all.disabled=!total;
     paintInsp();
   }
@@ -630,11 +703,10 @@
       tr._id=r.id;var common=r.id==="common",f=lookFacts(r.id),box=tr.querySelector("input");
       box.hidden=common;box.checked=!common&&included(r.id);box.setAttribute("aria-label",r.name);
       tr.classList.toggle("sel",r.id===inspId);tr.classList.toggle("picked",!common&&included(r.id));
-      var nm=tr.querySelector(".lk-nm"),html=tape(r.id,r.name)+(r.id===cur?'<span class="pill">'+esc(T("current"))+'</span>':'');
+      var nm=tr.querySelector(".lk-nm"),html=tape(r.id,r.name);
       if(nm._html!==html){nm._html=html;nm.innerHTML=html;}
       tr.querySelector(".lk-name").setAttribute("aria-pressed",String(r.id===inspId));
-      var th=tr.querySelector(".thumb-s"),g=lookCells(r.id)[0]||"";
-      if(th._g!==g){th._g=g;th.innerHTML="";if(g&&g.charAt(0)!=="+")previews.observe(th,g,{priority:2,root:root});}
+      paintLookPic(tr.querySelector(".thumb-s"),r.id,root,1);
       // Phones show items and status under the name instead of in their own columns.
       var subLine=tr.querySelector(".lk-sub");R.text(subLine,[itemsText(counts[r.id]||0),f.status].filter(Boolean).join(" · "));subLine.classList.toggle("warn-t",f.warn);
       R.text(tr.querySelector(".c-n"),String(counts[r.id]||0));
@@ -656,23 +728,15 @@
       d.oncontextmenu=function(event){if(d._id==="common")return;event.preventDefault();lookMenu(more,d._id);};
       return d;
     },function(d,r){
-      d._id=r.id;var common=r.id==="common",cells=lookCells(r.id),sig=cells.join("|");
+      d._id=r.id;var common=r.id==="common";
       var mosaic=d.querySelector(".mosaic");mosaic.setAttribute("aria-label",r.name);mosaic.setAttribute("aria-pressed",String(r.id===inspId));
-      if(d._sig!==sig){
-        d._sig=sig;mosaic.innerHTML="";
-        cells.forEach(function(g){
-          var span=document.createElement("span");
-          if(g.charAt(0)==="+"){span.className="more-n";span.textContent=g;}
-          mosaic.appendChild(span);
-          if(g&&g.charAt(0)!=="+")previews.observe(span,g,{priority:2,root:root});
-        });
-      }
+      paintLookPic(mosaic,r.id,root,4);
       var label=d.querySelector(".ck"),box=label.querySelector("input");label.hidden=common;box.checked=!common&&included(r.id);box.setAttribute("aria-label",r.name);
-      d.classList.toggle("picked",!common&&included(r.id));d.classList.toggle("sel",r.id===inspId);
+      d.className="look "+dotClass(r.id).replace("ldot","").trim()+(!common&&included(r.id)?" picked":"")+(r.id===inspId?" sel":"");
       d.querySelector(".ldot").className=dotClass(r.id);R.text(d.querySelector(".nm"),r.name);
       R.text(d.querySelector(".n"),counts[r.id]?String(counts[r.id]):"");
       var more=d.querySelector(".lk-more");more.hidden=common;more.setAttribute("aria-label",T("more"));
-      var meta=(r.id===cur?'<span class="pill">'+esc(T("current"))+'</span>':'')+(notUploaded(r.id)?'<span class="warn-t">'+esc(T("notUploaded"))+'</span>':'');
+      var meta=(notUploaded(r.id)?'<span class="warn-t">'+esc(T("notUploaded"))+'</span>':'');
       var m=d.querySelector(".look-meta");if(m._html!==meta){m._html=meta;m.innerHTML=meta;}
     });
   }
@@ -681,15 +745,15 @@
   var ID_RE=/^avtr_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function paintInsp(){
     var box=$("lookInsp"),id=inspId,common=id==="common",f=lookFacts(id),items=scopedItems(id);
-    if(box._id!==id){box._id=id;box.innerHTML='<div class="insp-head"></div><div class="insp-acts"></div><div class="insp-up"></div><div class="tabs insp-tabs" role="tablist"></div><div class="insp-body"></div>';box.scrollTop=0;}
+    if(box._id!==id){box._id=id;box.innerHTML='<div class="insp-head"></div><div class="insp-photo"></div><div class="insp-acts"></div><div class="insp-up"></div><div class="tabs insp-tabs" role="tablist"></div><div class="insp-body"></div>';box.scrollTop=0;}
     // Head: name, facts, menu.
     var meta=[itemsText(items.length)].concat(common?[]:[f.platforms,f.status].filter(Boolean));
     var head='<div class="insp-title"><h2>'+tape(id)+'</h2>'+(common?'':'<button type="button" class="btn btn-ghost icon-btn sm" data-a="menu" aria-label="'+esc(T("more"))+'">'+icon("i-more")+'</button>')+'</div>'+
       '<p class="sub">'+meta.map(function(t){return esc(t);}).join(" · ")+'</p>';
-    setHtml(box.querySelector(".insp-head"),head);
-    var acts=common?'<button type="button" class="btn" data-a="library">'+esc(T("openLibrary"))+'</button>':
-      '<button type="button" class="btn" data-a="library">'+esc(T("openLibrary"))+'</button><button type="button" class="btn" data-a="show">'+esc(LT("ui.show.in.unity"))+'</button><button type="button" class="btn" data-a="play">'+esc(LT("ui.test.in.play.mode"))+'</button>'+
-      '<span class="grow"></span><button type="button" class="btn btn-primary" data-a="upload"'+(!connected||!(S&&S.avatarInstanceId)?" disabled":"")+'>'+esc(T("uploadLook"))+'</button>';
+    if(!renaming)setHtml(box.querySelector(".insp-head"),head);
+    paintPhotoBlock(box.querySelector(".insp-photo"),id);
+    var acts=(common?'':'<button type="button" class="btn btn-primary" data-a="upload"'+(!connected||!(S&&S.avatarInstanceId)?" disabled":"")+'>'+esc(T("uploadLook"))+'</button>')+
+      '<button type="button" class="btn" data-a="library">'+icon("i-plus")+esc(T("addItems"))+'</button>'+(common?'':'<button type="button" class="btn" data-a="play">'+esc(LT("ui.test.in.play.mode"))+'</button>');
     setHtml(box.querySelector(".insp-acts"),acts);
     paintInspUpload(box.querySelector(".insp-up"),id,f);
     // Tabs: Items · Menu groups.
@@ -711,7 +775,7 @@
       [["win","Windows"],["and","Android"],["ios","iOS"]].map(function(p){return '<label class="chk"><input type="checkbox" data-plat="'+p[0]+'"'+(bp&&bp[p[0]]?" checked":"")+(bp?"":" disabled")+'><span>'+p[1]+'</span></label>';}).join("")+'</div></div>'+
       '<div class="insp-row"><label class="lbl" for="inspId">'+esc(T("avatarId"))+'</label><div class="idrow"><input type="text" id="inspId" spellcheck="false" autocomplete="off" placeholder="'+esc(T("idPlaceholder"))+'" value="'+esc(draft)+'"'+(bp?"":" disabled")+'>'+
       '<button type="button" class="btn sm" data-a="saveid"'+(bp&&draft.trim()!==String(bp.blueprintId||"").trim()?"":" disabled")+'>'+esc(T("save"))+'</button></div></div>'+
-      (idErrors[id]?'<p class="sub warn-t insp-err" role="status">'+esc(idErrors[id])+'</p>':'');
+      (idErrors[id]?'<p class="sub warn-t insp-err" role="status">'+esc(idErrors[id])+'</p>':'')+linkHtml(bp);
     setHtml(node,html);
   }
   function groupOf(groups,path){var g=(groups||[]).find(function(x){return (x.paths||[]).indexOf(path)>=0;});return g?g.id:"";}
@@ -820,7 +884,9 @@
       var a=b.dataset.a;
       if(a==="menu")lookMenu(b,id);
       else if(a==="library")openInLibrary(id);
-      else if(a==="show")showInUnity(id);
+      else if(a==="separate")separateLook(id);
+      else if(a==="linkyes")linkLooks([id],"suggested");
+      else if(a==="linkno")linkLooks([id],"");
       else if(a==="play")playTest(id);
       else if(a==="upload"){if(upload.running){openUpload(null);return;}openUpload([realLook(id)]);}
       else if(a==="saveid")saveAvatarId(id);
@@ -859,6 +925,7 @@
     openUpload(pickedIds().map(realLook));
   };
   $("selCopy").onclick=function(){openCopy(pickedIds());};
+  $("selPhotos").onclick=function(){takePhotos(pickedIds());};
   function paintStatus(){
     var s=S||{},dot=$("statusDot"),active=outboxActive(),pending=active.length||Math.min(1,R.pendingWrites()),failed=outboxFailed().length,
       waiting=active.some(function(e){return e.retrying;});
@@ -868,20 +935,96 @@
     else if(unityBusy){text=T("unityBusy");cls="busy";}
     else if(s.indexing){text=s.total?T("indexing",(s.done||0).toLocaleString(),s.total.toLocaleString()):LT("index.discovery");cls="work";}
     else if(upload.running){text=T("uploadingN",Math.min((upload.q.index||0)+1,upload.q.total||1),upload.q.total||1);cls="work";}
+    else if(photoRun){text=T("photosN",photoRun.at||1,photoRun.total);cls="work";}
     else if(waiting){text=T("qWaiting");cls="busy";}
     else if(pending){text=T("savingN",pending);cls="work";}
     else text=T("synced");
     if(failed){text+=" · "+T("failedN",failed);cls=cls||"busy";}
     dot.className="dot "+cls;R.text($("statusText"),text);
   }
+  // Moves the page to a look without telling Unity (Unity is already on its way there).
+  function moveScope(id){if(id===scope)return;scope=id;workflowRevision++;paintRail();paintWearing();scopeChanged();}
   function selectLook(id){
-    if(currentView!=="wardrobe")setView("wardrobe");
+    if(currentView!=="wardrobe"&&currentView!=="looks")setView("wardrobe");
     if(id===scope){paintRail();return;}
-    var previous=scope;scope=id;workflowRevision++;
-    closeItem(true);paintRail();paintWearing();scopeChanged();
+    var previous=scope;closeItem(true);moveScope(id);
     // Clicking through looks sends only the last one.
     enqueue({key:"look",label:T("switchLook",lookName(id)),delay:120,url:"/api/workflow?selected="+encodeURIComponent(id),
-      onFail:function(){if(scope===id&&!lookPending()){scope=previous;paintRail();paintWearing();scopeChanged();}}});
+      onFail:function(){if(scope===id&&!lookPending())moveScope(previous);}});
+  }
+  function stepLook(by){
+    var list=presets();if(!multi||!list.length)return;
+    var at=list.findIndex(function(p){return p.id===scope;});
+    selectLook(list[at<0?(by>0?0:list.length-1):(at+by+list.length)%list.length].id);
+  }
+
+  /* Look strip: every look as a picture above the catalog. Click to show it in Unity; drop an item on one to wear it there. */
+  var dragItem=null;
+  function paintStrip(){
+    $("lookStrip").hidden=!multi||!(S&&S.avatarInstanceId);if($("lookStrip").hidden||currentView!=="wardrobe")return;
+    var list=$("stripList"),cur=effectiveScope();
+    R.reconcile(list,lookRows(),function(r){return r.id;},function(){
+      var b=document.createElement("button");b.type="button";b.className="st-look";b.setAttribute("role","option");
+      b.innerHTML='<span class="st-pic"></span><span class="st-nm"><i class="ldot"></i><span class="nm"></span></span>';
+      b.onclick=function(){selectLook(b._id);};
+      b.oncontextmenu=function(e){if(b._id==="common")return;e.preventDefault();lookMenu(b,b._id);};
+      return b;
+    },function(b,r){
+      b._id=r.id;b.title=r.name;b.querySelector(".ldot").className=dotClass(r.id);R.text(b.querySelector(".nm"),r.name);
+      b.className="st-look "+dotClass(r.id).replace("ldot","").trim();b.setAttribute("aria-selected",String(r.id===cur));b.tabIndex=r.id===cur?0:-1;
+      paintLookPic(b.querySelector(".st-pic"),r.id,list,1);
+    });
+    $("stripPrev").parentNode.hidden=presets().length<2;
+    if(list._cur!==cur){
+      var first=list._cur==null,on=list.querySelector('[aria-selected="true"]');list._cur=cur;
+      if(on)list.scrollTo({left:on.offsetLeft-(list.clientWidth-on.offsetWidth)/2,behavior:first||matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+    }
+    stripCue();
+  }
+  function stripCue(){var l=$("stripList");l.classList.toggle("more-l",l.scrollLeft>4);l.classList.toggle("more-r",l.scrollLeft+l.clientWidth<l.scrollWidth-4);}
+  $("stripList").addEventListener("scroll",stripCue,{passive:true});
+  new ResizeObserver(stripCue).observe($("stripList"));
+  $("stripList").addEventListener("wheel",function(e){if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||this.scrollWidth<=this.clientWidth)return;e.preventDefault();this.scrollLeft+=e.deltaY;},{passive:false});
+  $("stripList").addEventListener("keydown",function(e){
+    var by={ArrowRight:1,ArrowLeft:-1}[e.key];if(!by)return;e.preventDefault();
+    var all=Array.from(this.children),next=all[all.indexOf(document.activeElement)+by];if(next){selectLook(next._id);next.focus({preventScroll:true});}
+  });
+  $("stripPrev").onclick=function(){stepLook(-1);};$("stripNext").onclick=function(){stepLook(1);};$("stripNew").onclick=function(){newLook();};
+  (function wireDrop(){
+    function targetOf(e){
+      if(!dragItem)return null;
+      var tile=e.target.closest(".st-look");if(tile)return {node:tile,id:tile._id};
+      var add=e.target.closest("#stripNew");if(add)return {node:add,id:"new"};
+      var panel=e.target.closest("#wearingPanel");return panel?{node:panel,id:effectiveScope()}:null;
+    }
+    var hot=null;function heat(node){if(hot===node)return;if(hot)hot.classList.remove("drop");hot=node;if(hot)hot.classList.add("drop");}
+    document.addEventListener("dragover",function(e){var t=targetOf(e);heat(t&&t.node);if(t){e.preventDefault();e.dataTransfer.dropEffect="copy";}});
+    document.addEventListener("drop",function(e){
+      var t=targetOf(e),f=dragItem;if(!t)return;e.preventDefault();heat(null);
+      if(t.id==="new")wearRowNew(f);else wearRow(f,t.id);
+    });
+    document.addEventListener("dragend",function(){dragItem=null;heat(null);document.body.classList.remove("dragging-item");});
+  })();
+
+  /* Renaming happens where the name is shown. */
+  var renaming=null;
+  function startRename(id){
+    if(renaming)renaming.finish(true);
+    var looks=currentView==="looks",host=looks?$("lookInsp").querySelector(".insp-title h2"):$("lookPick");if(!host)return;
+    var input=document.createElement("input");input.type="text";input.className="name-edit";input.maxLength=80;input.value=lookName(id);input.setAttribute("aria-label",T("nameLook"));
+    host.hidden=true;host.parentNode.insertBefore(input,host);
+    var state=renaming={id:id,finish:function(save){
+      if(renaming!==state)return;renaming=null;var name=input.value.trim();input.remove();host.hidden=false;
+      if(save&&name&&name!==lookName(state.id))renameLook(state.id,name);
+      var head=$("lookInsp").querySelector(".insp-head");if(head)head._html=null;paintRail();
+    }};
+    input.onkeydown=function(e){if(e.isComposing)return;if(e.key==="Enter"){e.preventDefault();state.finish(true);}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();state.finish(false);}};
+    input.onblur=function(){state.finish(true);};
+    input.focus();input.select();
+  }
+  function renameLook(id,name){
+    enqueue({key:"rename:"+id,label:T("renameQ",lookName(id)),look:{id:id,rename:name},scope:id,
+      url:"/api/preset_save?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(name),onDone:function(){refreshState();loadBatchState(true);}});
   }
   // The catalog list depends on the avatar, not the Look; only the "Worn" filter is per Look.
   // Switching looks repaints the marks and outlines in place: no refetch, no reorder, no scroll jump.
@@ -890,12 +1033,9 @@
     if(cat.show==="installed"){loadCatalog();return;}
     detailCache.clear();renderGrid();
   }
-  function newLook(){
-    var name=prompt(T("lookName"));if(name==null||!name.trim())return;
-    if(currentView==="looks"){var e=createLook(name.trim(),false,function(){refreshState();loadBatchState(true);});inspId=e.look.id;inspTab="items";paintLooks();return;}
-    createLook(name.trim(),true,function(r){refreshState().then(function(){if(r.id)selectLook(String(r.id));});});
-  }
-  $("newLook").onclick=newLook;
+  // Made and shown at once; the name is ready to type over.
+  function newLook(){inspTab="items";var e=createLook(uniqueLookName(T("newLook")),true);startRename(e.look.id);}
+  $("newLook").onclick=function(){newLook();};
   document.querySelectorAll("#sections [data-view]").forEach(function(b){b.onclick=function(){setView(b.dataset.view);};});
 
   // Avatar switcher
@@ -970,7 +1110,19 @@
       if(!card){
         card=document.createElement("div");card.className="card";card.tabIndex=0;card.setAttribute("role","button");
         // The preview pipeline owns .well's children; marks and count sit beside it in .frame.
-        card.innerHTML='<span class="frame"><span class="well"></span><span class="marks"></span><span class="vc" hidden></span></span><span class="nm"></span><span class="cr"></span>';
+        card.innerHTML='<span class="frame"><span class="well"></span><span class="marks"></span><span class="vc" hidden></span></span><span class="nmrow"><span class="nm"></span><button type="button" class="btn icon-btn sm add">'+icon("i-plus")+'</button></span><span class="cr"></span>';
+        card.draggable=true;
+        card.ondragstart=function(event){
+          if(!connected){event.preventDefault();return;}
+          dragItem=card._f;event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("text/plain",card._f.name);
+          var pic=card.querySelector(".well img");if(pic)event.dataTransfer.setDragImage(pic,40,40);
+          setTimeout(function(){document.body.classList.add("dragging-item");},0);
+        };
+        card.querySelector(".add").onclick=function(event){event.stopPropagation();wearRow(card._f,effectiveScope());};
+        card.oncontextmenu=function(event){
+          var f=card._f;event.preventDefault();
+          showMenu(card.querySelector(".add"),(multi?[{label:T("wearIn",lookName(effectiveScope())),act:function(){wearRow(f,effectiveScope());}},{label:T("wearNew"),act:function(){wearRowNew(f);}}]:[{label:T("wear"),act:function(){wearRow(f,"common");}}]).concat(["hr",{label:T("details"),act:function(){openItem(f.id);}}]));
+        };
         card.onclick=function(event){if(event.target.closest(".preview-retry"))return;openItem(card._f.id);};
         card.onkeydown=function(event){if(event.target===card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();openItem(card._f.id);}};
         cardCache.set(f.id,card);
@@ -986,6 +1138,7 @@
       var vc=card.querySelector(".vc");vc.hidden=!(f.variants>1);R.text(vc,f.variants>1?String(f.variants):"");
       var looks=wornLooks(f),marks=looks.slice(0,3).map(chip).join("")+(looks.length>3?'<i class="more">+'+(looks.length-3)+'</i>':"");
       card.classList.toggle("cur",looks.indexOf(cur)>=0);
+      var add=card.querySelector(".add"),addText=multi?T("wearIn",lookName(cur)):T("wear");add.title=addText;add.setAttribute("aria-label",addText+": "+f.name);
       card.classList.toggle("pending",pendingFamilies.has(f.id));
       card.title=f.name+(looks.length?" · "+looks.map(lookName).join(", "):"");
       if(card._marks!==marks){card._marks=marks;card.querySelector(".marks").innerHTML=marks;}
@@ -1128,7 +1281,7 @@
     var btn=$("uploadBtn");btn.disabled=!connected||!s.avatarInstanceId;
     R.text(btn,upload.running?T("uploadingN",Math.min((upload.q.index||0)+1,upload.q.total||1),upload.q.total||1):
       multi&&id!=="common"?T("uploadLook"):T("upload"));
-    paintNotices();
+    paintNotices();paintPhotoBlock($("lookPhoto"),multi?id:"common");
   }
   $("uploadBtn").onclick=function(){
     if(!multi){openSceneUpload();return;}
@@ -1248,7 +1401,7 @@
       '<h2 class="item-title" id="itTitle">'+esc(d.name)+'</h2><div class="item-meta" id="itMeta"></div>'+
       '<div class="wear-row" id="itActs"></div>'+
       '<div class="rows">'+
-        (multi?'<div class="row"><span class="lbl">'+esc(T("look"))+'</span><div class="ctl"><select id="itLook" aria-label="'+esc(T("look"))+'"></select><button type="button" class="btn btn-ghost icon-btn sm" id="itNewLook" title="'+esc(T("newLook"))+'" aria-label="'+esc(T("newLook"))+'">'+icon("i-plus")+'</button></div></div>':'')+
+        (multi?'<div class="row"><span class="lbl">'+esc(T("look"))+'</span><div class="ctl"><select id="itLook" aria-label="'+esc(T("look"))+'"></select></div></div>':'')+
         '<div class="row"><span class="lbl">'+esc(T("menuGroup"))+'</span><div class="ctl"><select id="itGroup" aria-label="'+esc(T("menuGroup"))+'" disabled><option value="">'+esc(T("none"))+'</option></select><button type="button" class="btn btn-ghost icon-btn sm" id="itNewGroup" title="'+esc(T("newGroup"))+'" aria-label="'+esc(T("newGroup"))+'">'+icon("i-plus")+'</button></div></div>'+
         '<label class="row"><span class="lbl">'+esc(T("partToggles"))+'</span><input type="checkbox" class="sw" id="itToggles" disabled></label>'+
         '<label class="row" id="itSyncRow"><span class="lbl">'+esc(T("blendshapeSync"))+'</span><input type="checkbox" class="sw" id="itSync"></label>'+
@@ -1271,7 +1424,6 @@
       var sel=$("itLook");
       [{id:"common",name:T("sharedItems")}].concat(presets()).forEach(function(p){sel.add(new Option(p.name,p.id));});
       sel.value=it.dest;sel.onchange=function(){it.dest=sel.value;loadMemberships();};
-      $("itNewLook").onclick=newLookForItem;
     }
     if(multiVariant){
       var strip=$("itStrip");
@@ -1440,14 +1592,16 @@
       acts.innerHTML='<button type="button" class="btn btn-primary" id="itFit">'+esc(T("fit"))+'</button><button type="button" class="btn" id="itRemove">'+esc(T("remove"))+'</button><button type="button" class="btn icon-btn" id="itMore" aria-label="'+esc(T("wearOptions"))+'">'+icon("i-more")+'</button>';
       $("itFit").onclick=whenReady(function(){openFit();});
       $("itRemove").onclick=whenReady(function(){removeFlow(this);});
-      $("itMore").onclick=whenReady(function(){showMenu(this,[{label:T("addCopy"),act:function(){wear("copy");}}]);});
+      $("itMore").onclick=whenReady(function(){showMenu(this,[{label:T("addCopy"),act:function(){wear("copy");}}].concat(multi?[{label:T("wearNew"),act:function(){wear("new");}}]:[]));});
     }else{
       // Another variant is already worn: Wear adds this one next to it (left + right earrings),
       // Replace swaps it out (colorways). Both stay visible; variants are named like the strip.
       var vs=it.d.variants||[];
       var wornName=function(o){var k=vs.findIndex(function(x){return x.guid===o.guid;});return k>=0?variantLabel(vs,vs[k],k):(o.variant||LT("variant.default"));};
       acts.innerHTML='<button type="button" class="btn btn-primary" id="itWear">'+esc(T("wear"))+'</button>'+
-        (others.length?'<button type="button" class="btn replace-btn" id="itReplace">'+(others.length>1?'<span>'+esc(T("replace"))+'</span>'+icon("i-down"):'<span>'+esc(T("replaceV",wornName(others[0])))+'</span>')+'</button>':'');
+        (others.length?'<button type="button" class="btn replace-btn" id="itReplace">'+(others.length>1?'<span>'+esc(T("replace"))+'</span>'+icon("i-down"):'<span>'+esc(T("replaceV",wornName(others[0])))+'</span>')+'</button>':'')+
+        (multi?'<button type="button" class="btn" id="itWearNew">'+icon("i-plus")+esc(T("wearNew"))+'</button>':'');
+      if($("itWearNew"))$("itWearNew").onclick=function(){wear("new");};
       $("itWear").onclick=function(){wear("wear");};
       if($("itReplace"))$("itReplace").onclick=function(){
         if(others.length===1){wear("replace",others[0]);return;}
@@ -1476,7 +1630,41 @@
       if(worn&&!has)b.insertAdjacentHTML("afterbegin",chip(look));else if(!worn&&has)has.remove();
     });
   }
-  // Queued: the item shows as worn at once; Unity applies it in order.
+  // Queued: the item shows as worn at once, and the page moves to the look it went into. Unity shows that look too
+  // (it selects the look it dressed), so a new look never sits on top of the previous one.
+  function wearItem(o){
+    var moves=multi&&o.dest!=="common"&&o.dest!==scope;
+    var e=enqueue({label:o.mode==="replace"?T("replaceV",o.name):T("actWear",o.name),refresh:"catalog",shows:moves,
+      effect:{type:"wear",guid:o.guid,familyId:o.familyId,family:o.name,variant:o.variant,target:o.dest,replaceGuid:o.replaceGuid||"",replaceId:o.replaceId||""},
+      url:"/api/install?guid="+encodeURIComponent(o.guid)+"&allow=0&toggles="+(o.toggles?1:0)+"&switch="+(o.replaceGuid?1:0)+"&copy="+(o.mode==="copy"?1:0)+
+        "&replaceId="+encodeURIComponent(o.replaceId||"")+"&replaceGuid="+encodeURIComponent(o.replaceGuid||"")+"&target="+encodeURIComponent(o.dest)+"&group="+encodeURIComponent(o.group||"")+"&sync="+(o.sync?1:0),
+      onDone:function(){workflowRevision++;refreshMemberships(o.guid,o.dest);}});
+    if(moves)moveScope(o.dest);
+    // New items join the end of the Wearing list: bring the queued row into view.
+    var row=Array.from($("wearList").children).find(function(b){return b._it&&b._it.qid===e.id;});
+    if(row&&!matchMedia("(max-width:760px)").matches)row.scrollIntoView({block:"nearest"});
+    return e;
+  }
+  // Straight from a catalog card, with the variant its picture shows and the saved choices.
+  function rowSpec(f,dest){return {guid:f.thumb,familyId:f.id,name:f.name,variant:"",dest:dest,mode:"wear",toggles:stored("wardrobeGeneratePartToggles","0")==="1",sync:stored("wardrobeFollowBody","1")!=="0"};}
+  function wearRow(f,dest){
+    if(installed.some(function(x){return x.guid===f.thumb&&sameLook(x,dest)&&!x.removing;})){if(multi)selectLook(dest);return;}
+    markItemUsed(f.id);var e=wearItem(rowSpec(f,dest));
+    toast(T("addedTo",f.name,multi?lookName(dest):LT("ui.avatar")),"",{label:T("undo"),act:function(){
+      if(e.state==="waiting"){cancelEntry(e.id);return;}
+      var target=e.effect.target;
+      enqueue({label:T("actRemove",f.name),refresh:"catalog",effect:{type:"remove",guid:f.thumb,familyId:f.id,target:target,instanceId:""},
+        url:"/api/preset_remove_item?guid="+encodeURIComponent(f.thumb)+"&target="+encodeURIComponent(target)+"&item=&instanceId=&latest=1",onDone:function(){refreshMemberships(f.thumb,target);}});
+    }});
+  }
+  function wearRowNew(f){markItemUsed(f.id);wearNewLook(f.name,function(dest){return rowSpec(f,dest);});}
+  // One step: a look named after the item, wearing it, on screen in Unity, with its name ready to type over.
+  function wearNewLook(name,spec){
+    var e=createLook(uniqueLookName(name),true),dest=e.look.id;
+    wearItem(spec(dest));closeItem(true);
+    if(currentView!=="wardrobe")setView("wardrobe");
+    startRename(dest);
+  }
   function wear(mode,replaced){
     // Needs nothing from Unity's answer: before it arrives the defaults apply (no menu group, saved part-toggle choice).
     var it=item;if(!it||!it.v)return;
@@ -1485,14 +1673,9 @@
     R.store("wardrobeGeneratePartToggles",toggles?"1":"0");markItemUsed(d.id);
     var name=variantLabel(it.variants,v,it.i),replaceId=replaced&&!String(replaced.instanceId).startsWith("q")?String(replaced.instanceId):"";
     var replaceGuid=mode==="replace"&&replaced?replaced.guid:"";
-    var e=enqueue({label:mode==="replace"?T("replaceV",d.name):T("actWear",d.name),refresh:"catalog",
-      effect:{type:"wear",guid:v.guid,familyId:d.id,family:d.name,variant:name,target:dest,replaceGuid:replaceGuid,replaceId:replaceId},
-      url:"/api/install?guid="+encodeURIComponent(v.guid)+"&allow=0&toggles="+(toggles?1:0)+"&switch="+(replaceGuid?1:0)+"&copy="+(mode==="copy"?1:0)+
-        "&replaceId="+encodeURIComponent(replaceId)+"&replaceGuid="+encodeURIComponent(replaceGuid)+"&target="+encodeURIComponent(dest)+"&group="+encodeURIComponent(group)+"&sync="+(sync?1:0),
-      onDone:function(){refreshMemberships(v.guid,dest);}});
-    // New items join the end of the Wearing list: bring the queued row into view.
-    var row=Array.from($("wearList").children).find(function(b){return b._it&&b._it.qid===e.id;});
-    if(row&&!matchMedia("(max-width:760px)").matches)row.scrollIntoView({block:"nearest"});
+    var spec={guid:v.guid,familyId:d.id,name:d.name,variant:name,dest:dest,mode:mode,group:mode==="new"?"":group,toggles:toggles,sync:sync,replaceGuid:replaceGuid,replaceId:replaceId};
+    if(mode==="new"){wearNewLook(d.name,function(look){return Object.assign(spec,{dest:look});});return;}
+    wearItem(spec);
   }
   function removeFlow(anchor){
     var it=item;if(!it||!it.memb)return;
@@ -1531,18 +1714,6 @@
       url:"/api/item_settings?guid="+encodeURIComponent(it.v.guid)+"&target="+encodeURIComponent(it.dest)+(changeGroup?"&group="+encodeURIComponent(group):"")+(changeToggles?"&toggles="+(t.checked?1:0):""),
       onDone:function(){installedSignature="";},
       onFail:function(){memberCache.delete(it.v.guid);groupCache.delete(realLook(it.dest));if(item===it){it.savedGroup=before.group;it.savedToggles=before.toggles;it.savedMixed=before.mixed;paintSettings(true);}}});
-  }
-  // Creates a Look and makes it this item's destination; Wear can be queued before Unity has made it.
-  function newLookForItem(){
-    var it=item;if(!it)return;
-    var name=prompt(T("lookName"));if(name==null||!name.trim())return;
-    name=name.trim();
-    var e=createLook(name,false),sel=$("itLook"),previous=it.dest,stand=e.look.id;
-    sel.add(new Option(name,stand));sel.value=stand;it.dest=stand;loadMemberships();
-    e.onFail=function(){
-      if(item!==it)return;var opt=Array.from(sel.options).find(function(o){return o.value===stand;});if(opt)opt.remove();
-      if(it.dest===stand){it.dest=previous;sel.value=previous;loadMemberships();}
-    };
   }
   function newGroup(){
     var it=item;if(!it||!it.ready)return;
@@ -1711,32 +1882,112 @@
   function loadBatchState(force){
     if(!force&&batchState&&Date.now()-batchStateAt<8000)return Promise.resolve(batchState);
     var readAt=Date.now();
-    return api("/api/batch_state",{method:"GET",timeout:30000}).then(function(d){if(d&&d.ok){batchState=d;batchStateAt=Date.now();syncPicked(readAt);if(multi)paintRail();}return batchState;}).catch(function(){return batchState;});
+    return api("/api/batch_state",{method:"GET",timeout:30000}).then(function(d){if(d&&d.ok){batchState=d;batchStateAt=Date.now();syncPicked(readAt);if(multi){paintRail();paintWearing();}}return batchState;}).catch(function(){return batchState;});
   }
-  // Shows a look on the scene avatar. In the Library another look is switched to (that shows it); the Looks
-  // page stays where it is. The current look is shown again, e.g. after the scene was changed by hand.
+  // Shows a look on the scene avatar. The current one is shown again, e.g. after the scene was changed by hand.
   function showInUnity(id){
-    if(multi&&id!==scope&&currentView==="wardrobe"){selectLook(id);return;}
+    if(multi&&id!==scope){selectLook(id);return;}
     enqueue({key:"show",label:LT("ui.show.in.unity")+" · "+lookName(id),url:"/api/preset_show?id="+encodeURIComponent(realLook(id))});
   }
   function playTest(id){
     enqueue({key:"play",label:LT("ui.test.in.play.mode")+" · "+lookName(id),url:"/api/preset_play?id="+encodeURIComponent(realLook(id))});
   }
   function lookMenu(anchor,id){
-    var unity=id==="common"?[]:[{label:LT("ui.show.in.unity"),act:function(){showInUnity(id);}},{label:LT("ui.test.in.play.mode"),act:function(){playTest(id);}},"hr"];
-    showMenu(anchor,unity.concat([{label:T("copyTo"),act:function(){openCopy([id]);}},{label:T("thumbnail"),act:function(){loadBatchState(true).then(function(){openThumb(id);});}},{label:T("rename"),act:function(){
-      var name=prompt(T("lookName"),lookName(id));if(name==null||!name.trim())return;
-      enqueue({key:"rename:"+id,label:T("renameQ",lookName(id)),look:{id:id,rename:name.trim()},scope:id,
-        url:"/api/preset_save?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(name.trim()),onDone:function(){refreshState();}});
-    }},"hr",{label:T("del"),danger:true,act:function(){
-      if(!confirm(T("deleteLook",lookName(id))))return;
-      var label=T("deleteQ",lookName(id));
-      enqueue({label:label,look:{id:id,del:true},url:"/api/preset_delete?id="+encodeURIComponent(id),onDone:function(){refreshState();}});
-      picked.delete(id);delete includeWant[id];savePicked();if(inspId===id)inspId="common";
-      if(scope===id){scope="common";workflowRevision++;closeItem(true);scopeChanged();}
-    }}]));
+    if(id==="common")return;
+    var bp=batchPreset(realLook(id)),shared=!!(bp&&(bp.sharedScenes||[]).length);
+    showMenu(anchor,[{label:LT("ui.show.in.unity"),act:function(){showInUnity(id);}},{label:LT("ui.test.in.play.mode"),act:function(){playTest(id);}},"hr",
+      {label:T("photoStudio"),act:function(){openStudio(id);}},{label:T("rename"),act:function(){selectLook(id);startRename(id);}},{label:T("copyTo"),act:function(){openCopy([id]);}},"hr",
+      {label:T("useOther"),act:function(){openLinks(id);}}].concat(shared?[{label:T("separate"),act:function(){separateLook(id);}}]:[]).concat(["hr",{label:T("del"),danger:true,act:function(){
+        if(!confirm(T("deleteLook",lookName(id))))return;
+        enqueue({label:T("deleteQ",lookName(id)),look:{id:id,del:true},url:"/api/preset_delete?id="+encodeURIComponent(id),onDone:function(){refreshState();}});
+        picked.delete(id);delete includeWant[id];savePicked();
+        if(scope===id){closeItem(true);moveScope("common");}
+      }}]));
   }
 
+  /* ---------- Photos ---------- */
+  // The look's picture with the two things people do to it: take it again, or open the studio.
+  var photoBusy={},photoRun=null;
+  function paintPhotoBlock(box,id){
+    if(!box)return;
+    if(id==="common"||!(S&&S.avatarInstanceId)){box.hidden=true;return;}
+    box.hidden=false;
+    if(!box.firstChild){
+      box.classList.add("photo-block");
+      box.innerHTML='<button type="button" class="ph-well"><span class="ph-pic"></span><span class="ph-wait" hidden>'+spinner()+'</span></button><div class="ph-acts"><button type="button" class="btn sm" data-p="take">'+icon("i-camera")+'<span></span></button><button type="button" class="btn btn-ghost sm" data-p="studio"></button></div>';
+      box.onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.p==="take")takePhoto(box._look);else openStudio(box._look);};
+    }
+    box._look=id;var bp=batchPreset(realLook(id)),busy=!!photoBusy[realLook(id)],take=box.querySelector('[data-p="take"]'),well=box.querySelector(".ph-well"),off=!connected||(S&&S.bridgeOnline===false);
+    paintLookPic(box.querySelector(".ph-pic"),id,null,"row");
+    well.setAttribute("aria-label",T("photoStudio")+" · "+lookName(id));well.disabled=off;
+    box.querySelector(".ph-wait").hidden=!busy;take.disabled=busy||off||!!photoRun;take.hidden=!!(bp&&bp.ownPicture);
+    R.text(take.querySelector("span"),busy?T("taking"):retakes(bp)?T("retake"):T("takePhoto"));
+    var st=box.querySelector('[data-p="studio"]');st.disabled=off;st.classList.toggle("btn-ghost",!take.hidden);R.text(st,T("photoStudio"));
+  }
+  function retakes(bp){return bp&&bp.cover&&!bp.ownPicture&&bp.thumbSource==="image"?bp.cover:"";}
+  function shootLook(id){
+    return api("/api/look_photo_take?id="+encodeURIComponent(id)+"&retake="+encodeURIComponent(retakes(batchPreset(id))),{timeout:180000}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("shotFailed"));return r;});
+  }
+  function takePhoto(id){
+    // A photo shows the look as Unity has it, so changes on their way go first.
+    var key=realLook(id);photoBusy[key]=1;paintWearing();if(currentView==="looks")paintInsp();
+    return outboxSettled().then(function(){delete photoBusy[key];key=realLook(id);photoBusy[key]=1;paintWearing();return loadBatchState(true);}).then(function(){return shootLook(key);}).then(function(){return loadBatchState(true);})
+      .catch(function(e){toast(e.message,"err");}).then(function(){delete photoBusy[key];paintWearing();if(currentView==="looks")paintInsp();});
+  }
+  // Several looks, one after the other. The user's own pictures stay.
+  async function takePhotos(ids,progress){
+    if(photoRun||!ids.length)return;
+    photoRun={at:0,total:ids.length};
+    var done=0,kept=0,failed=0,why="";
+    try{
+      await outboxSettled();await loadBatchState(true);
+      for(var i=0;i<ids.length;i++){
+        var id=realLook(ids[i]),bp=batchPreset(id);photoRun.at=i+1;
+        if(bp&&bp.ownPicture){kept++;continue;}
+        photoBusy[id]=1;paintStatus();if(progress)progress(i+1,ids.length);
+        try{var r=await shootLook(id);done++;if(bp){bp.cover=r.file;bp.coverX=bp.coverY=.5;bp.coverZoom=1;bp.thumbSource="image";}}catch(e){failed++;why=e.message;}
+        delete photoBusy[id];paintRail();paintWearing();
+      }
+    }finally{photoRun=null;}
+    await loadBatchState(true);paintStatus();paintWearing();
+    toast([T("photosDone",done),kept?T("photosKept",kept):"",failed?T("photosFailed",failed)+" "+why:""].filter(Boolean).join(" "),failed?"err":"ok");
+  }
+  var studio=window.WardrobePhotoStudio.create({dialog:$("thumbDlg"),api:api,T:T,esc:esc,icon:icon,spinner:spinner,toast:toast,settled:outboxSettled,transient:transientError,cropWindow:cropWindow,placeCrop:placeCrop,bindCrops:bindCrops,photoImg:photoImg,
+    prepareImage:prepareThumbImage,lookName:lookName,lookLabel:function(id){return tape(id);},changed:function(){return thumbChanged();},closed:function(){}});
+  function openStudio(id){
+    var stand=STAND_IN_ONE.test(id)&&!newLooks[id];
+    (stand?outboxSettled():Promise.resolve()).then(function(){return studio.open(realLook(id));});
+  }
+
+  /* ---------- Which VRChat avatar a look updates ---------- */
+  function linkHtml(bp){
+    if(!bp)return "";
+    if(bp.linkId)return '<div class="notice link-note"><span class="ev-copy"><span>'+esc(T("linkFound",bp.linkScene||"—"))+'</span><span class="acts"><button type="button" class="btn sm" data-a="linkyes">'+esc(T("useThatAvatar"))+'</button><button type="button" class="btn btn-ghost sm" data-a="linkno">'+esc(T("keepSeparate"))+'</button></span></span></div>';
+    var scenes=bp.sharedScenes||[];if(!scenes.length)return "";
+    return '<div class="insp-row"><span class="lbl">'+esc(T("sharedWith"))+'</span><span class="shared-scenes" title="'+esc(scenes.join(", "))+'">'+esc(scenes.join(", "))+'</span><button type="button" class="btn btn-ghost sm" data-a="separate">'+esc(T("separate"))+'</button></div>';
+  }
+  function linkLooks(ids,from){
+    ids=ids.map(realLook);
+    return new Promise(function(resolve){
+      enqueue({label:T("linkQ",ids.length===1?lookName(ids[0]):T("selectedN",ids.length)),scope:ids.length===1?ids[0]:undefined,url:"/api/look_link?id="+encodeURIComponent(ids.join("\n"))+"&from="+encodeURIComponent(from),
+        onDone:function(){loadBatchState(true).then(function(){paintLooks();resolve(true);});},onFail:function(){resolve(false);}});
+    });
+  }
+  function separateLook(id){if(confirm(T("separateQ",lookName(id))))linkLooks([id],"");}
+  function openLinks(id){
+    var dlg=$("linkDlg");
+    function frame(body){
+      dlg.innerHTML='<div class="dlg-head"><h2 id="linkHeading">'+esc(T("useOtherTitle"))+'</h2>'+tape(id)+'</div><div class="dlg-body">'+body+'</div><div class="dlg-foot"><span class="grow"></span><button type="button" class="btn" id="linkClose">'+esc(T("cancel"))+'</button></div>';
+      $("linkClose").onclick=function(){dlg.close();};
+    }
+    frame('<div class="loading">'+spinner()+'<span>'+esc(T("loading"))+'</span></div>');if(!dlg.open)dlg.showModal();
+    outboxSettled().then(function(){return api("/api/look_links?id="+encodeURIComponent(realLook(id)),{method:"GET"});}).then(function(r){
+      if(!dlg.open)return;if(!r||!r.ok)throw new Error(r&&r.message||T("loadError"));
+      frame(r.links.length?r.links.map(function(l){return '<button type="button" class="target-row link-row" data-link="'+esc(l.id)+'"><span class="link-copy"><span class="nm">'+esc(l.name)+'</span><span class="sub">'+esc([l.avatar,l.scene].filter(Boolean).join(" · "))+'</span></span><span class="sub">'+esc(l.lastUpload||"")+'</span></button>';}).join(""):'<p class="empty-note">'+esc(T("noLinks"))+'</p>');
+      dlg.querySelectorAll("[data-link]").forEach(function(b){b.onclick=function(){dlg.close();linkLooks([id],b.dataset.link);};});
+    }).catch(function(e){if(dlg.open)frame('<p class="up-msg warn-t">'+esc(e.message)+'</p>');});
+  }
+  $("linkDlg").addEventListener("click",function(e){if(e.target===this)this.close();});
 
   /* ---------- Copy looks to another avatar ---------- */
   // Unity installs each item again on the target, picking the variant made for its base when needed.
@@ -1855,13 +2106,21 @@
     upload.step="review";upload.consent=false;upload.message="";upload.results=null;
     paintUpload();
   }
+  // Two things worth fixing before an upload: looks that would create a second avatar, and looks with no photo.
+  function linkable(u){return u.ids.filter(function(id){var p=batchPreset(id);return p&&p.linkId;});}
+  function photoless(u){return u.ids.filter(function(id){var p=batchPreset(id);return p&&!p.cover&&!u.rows.some(function(r){return r.id===id&&r.error;});});}
+  function uploadNotes(u){
+    var links=linkable(u).length,bare=photoless(u).length;
+    function note(text,id,label){return '<div class="notice up-note"><span class="grow">'+esc(text)+'</span><button type="button" class="btn sm" id="'+id+'"'+(photoRun?" disabled":"")+'>'+esc(label)+'</button></div>';}
+    return (links?note(links===1?T("linkFoundOne"):T("linkFoundN",links),"upLink",T("useThatAvatar")):"")+(bare?note(bare===1?T("noPhotoOne"):T("noPhotoN",bare),"upPhotos",bare===1?T("takePhoto"):T("takePhotos")):"");
+  }
   function rowThumb(id){var it=scopedItems(id)[0];return it?it.guid:"";}
   function paintUpload(){
     var dlg=$("uploadDlg"),u=upload,html="";
     function thumb(id){return '<span class="thumb-s" data-thumbid="'+esc(rowThumb(id))+'"></span>';}
     if(u.step==="review"){
       var n=u.picked.size,blocker=uploadBlocker()||u.message;
-      html='<div class="dlg-head"><h2 id="uploadHeading">'+esc(u.ids.length===1?T("uploadLook"):T("uploadLooks",u.ids.length))+'</h2><button type="button" class="btn sm btn-ghost" id="upThumbDef">'+esc(T("thDefaultTitle"))+'</button></div><div class="dlg-body">'+
+      html='<div class="dlg-head"><h2 id="uploadHeading">'+esc(u.ids.length===1?T("uploadLook"):T("uploadLooks",u.ids.length))+'</h2></div><div class="dlg-body">'+uploadNotes(u)+
         '<label class="consent restart"><input type="checkbox" id="upRestart"'+(u.restartOn?" checked":"")+'><span><strong>'+esc(T("restartHigh"))+'</strong><span class="sub">'+esc(T("restartSub",u.restartGb||u.restartAuto,u.memoryGb))+'</span></span><input type="number" id="upRestartGb" min="6" max="512" step="1" aria-label="'+esc(T("restartGb"))+'" placeholder="'+esc(String(u.restartAuto||""))+'" value="'+(u.restartGb||"")+'"'+(u.restartOn?"":" disabled")+'></label>'+
         u.rows.map(function(r){
           var status=r.error||[r.blueprint?T("updateU"):T("newU")].concat(r.platforms.length?[r.platforms.join(", ")]:[]).join(" · ");
@@ -1892,8 +2151,14 @@
     dlg.innerHTML=html;
     dlg.querySelectorAll("[data-thumbid]").forEach(function(n){if(n.dataset.thumbid)previews.observe(n,n.dataset.thumbid,{priority:2});});
     bindCrops(dlg);
-    dlg.querySelectorAll("[data-thumb-look]").forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();openThumb(b.dataset.thumbLook);};});
-    if($("upThumbDef"))$("upThumbDef").onclick=function(){openThumb("default");};
+    dlg.querySelectorAll("[data-thumb-look]").forEach(function(b){b.onclick=function(e){e.preventDefault();e.stopPropagation();openStudio(b.dataset.thumbLook);};});
+    if($("upLink"))$("upLink").onclick=function(){
+      var ids=linkable(u);busyButton(this,true);
+      linkLooks(ids,"suggested").then(function(){if(!dlg.open||u.step!=="review")return;u.rows=reviewRows(batchState,u.ids);paintUpload();});
+    };
+    if($("upPhotos"))$("upPhotos").onclick=function(){
+      var b=this;b.disabled=true;takePhotos(photoless(u),function(n,of){R.text(b,T("photosN",n,of));}).then(function(){if(dlg.open&&u.step==="review")paintUpload();});
+    };
     var go=$("upGo");
     if(u.step==="review"){
       dlg.querySelectorAll("input[data-id]").forEach(function(box){box.onchange=function(){if(box.checked)u.picked.add(box.dataset.id);else u.picked.delete(box.dataset.id);paintUpload();};});
@@ -2004,10 +2269,7 @@
     api("/api/batch_job",{method:"GET"}).then(function(q){if(q&&q.job&&!q.done&&!upload.running)followJob(q.job,[]);}).catch(function(){});
   }
 
-  /* ---------- Look thumbnails: source (Auto · Camera · Image) + update (Replace · Keep) ----------
-     Plans live in Unity (Upload/OutfitThumbnails.cs). A Look without its own plan follows the default.
-     Image crops render client-side here with the same math Unity uses at upload time. */
-  var thumbPreviews=new Map(),thumbState=null;
+  /* ---------- Pictures: 4:3 crops, drawn here with the same math Unity uses at upload time (Upload/OutfitThumbnails.cs) ---------- */
   function batchPreset(id){return batchState&&(batchState.presets||[]).find(function(p){return p.id===id;});}
   function cropWindow(w,h,zoom,cx,cy){
     zoom=Math.min(8,Math.max(1,Number(zoom)||1));var a=w/Math.max(1,h),f=4/3,u,v;
@@ -2022,10 +2284,6 @@
     img.style.left=(50-c.cx*100/c.u)+"%";img.style.top=(50-c.cy*100/c.v)+"%";
     return c;
   }
-  function originalUrl(id,key){return "/api/look_thumb_original?id="+encodeURIComponent(id)+"&v="+encodeURIComponent(key||"");}
-  function cropImg(id,key,crop){
-    return '<img class="crop" alt="" draggable="false" data-cx="'+crop.cx+'" data-cy="'+crop.cy+'" data-zoom="'+crop.zoom+'" src="'+esc(originalUrl(id,key))+'">';
-  }
   function bindCrops(root){
     root.querySelectorAll("img.crop").forEach(function(img){
       var apply=function(){placeCrop(img,{cx:Number(img.dataset.cx),cy:Number(img.dataset.cy),zoom:Number(img.dataset.zoom)});img.classList.add("ready");};
@@ -2033,12 +2291,9 @@
     });
   }
   function thumbWell(id,interactive){
-    var p=batchPreset(id)||{},tok=thumbPreviews.get(id),inner;
-    if(p.thumbSource==="image"&&p.thumbOriginal)inner=cropImg(id,p.thumbOriginal,{cx:p.thumbCropX,cy:p.thumbCropY,zoom:p.thumbCropZoom});
-    else if(tok)inner='<img alt="" src="/api/batch_thumb_img?token='+encodeURIComponent(tok)+'">';
-    else inner=icon(p.thumbSource==="camera"?"i-camera":"i-portrait","glyph");
+    var p=batchPreset(id)||{},item=rowThumb(id),inner=p.cover?photoImg(p.cover,{cx:p.coverX,cy:p.coverY,zoom:p.coverZoom}):item?'<span class="thumb-item" data-thumbid="'+esc(item)+'"></span>':icon("i-camera","glyph");
     var kept=p.thumbUpdate!=="always"&&String(p.blueprintId||"").trim();
-    var tag=interactive?'button type="button" data-thumb-look="'+esc(id)+'" title="'+esc(T("thumbnail"))+'" aria-label="'+esc(T("thumbnail"))+'"':'span';
+    var tag=interactive?'button type="button" data-thumb-look="'+esc(id)+'" title="'+esc(T("photoStudio"))+'" aria-label="'+esc(T("photoStudio"))+'"':'span';
     return '<'+tag+' class="thumb-w">'+inner+(kept?'<span class="lock" title="'+esc(T("thKeep"))+'">'+icon("i-lock")+'</span>':'')+'</'+(interactive?'button':'span')+'>';
   }
   async function prepareThumbImage(file){
@@ -2049,129 +2304,9 @@
     if(bmp.close)bmp.close();
     return await new Promise(function(resolve,reject){c.toBlob(function(b){if(b)resolve(b);else reject(new Error(T("thImageType")));},"image/jpeg",0.92);});
   }
-  function thumbChanged(id){
-    if(id==="default")thumbPreviews.clear();else thumbPreviews.delete(id);
-    return loadBatchState(true).then(function(){if($("uploadDlg").open&&upload.step==="review")paintUpload();});
+  function thumbChanged(){
+    return loadBatchState(true).then(function(){paintWearing();if($("uploadDlg").open&&upload.step==="review")paintUpload();});
   }
-  async function openThumb(id){
-    var dlg=$("thumbDlg");
-    thumbState={id:id,d:null,busy:"",note:"",crop:null,saveTimer:0};
-    if(!dlg.open)dlg.showModal();
-    dlg.innerHTML='<div class="dlg-head"><h2 id="thumbHeading">'+esc(T("thumbnail"))+'</h2></div><div class="dlg-body"><div class="loading">'+spinner()+'<span>'+esc(T("loading"))+'</span></div></div>';
-    await reloadThumb();
-  }
-  async function reloadThumb(){
-    var th=thumbState;if(!th)return;
-    var d=await api("/api/look_thumb?id="+encodeURIComponent(th.id),{method:"GET"}).catch(function(e){return {ok:0,message:e.message};});
-    if(thumbState!==th)return;
-    if(!d||!d.ok){$("thumbDlg").querySelector(".dlg-body").innerHTML='<p class="up-msg warn-t">'+esc((d&&d.message)||T("loadError"))+'</p>';return;}
-    th.d=d;th.crop={cx:d.cropX,cy:d.cropY,zoom:d.cropZoom};paintThumb();
-  }
-  function thumbSet(fields){
-    var th=thumbState,q="id="+encodeURIComponent(th.id);
-    Object.keys(fields).forEach(function(k){q+="&"+k+"="+encodeURIComponent(fields[k]);});
-    return api("/api/look_thumb_set?"+q).then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));return thumbChanged(th.id);});
-  }
-  function thumbAct(label,work){
-    var th=thumbState;if(!th||th.busy)return;th.busy=label;th.note="";paintThumb();
-    Promise.resolve().then(work).then(function(){if(thumbState===th){th.busy="";return reloadThumb();}})
-      .catch(function(e){if(thumbState===th){th.busy="";th.note=e.message;paintThumb();}else toast(e.message,"err");});
-  }
-  function uploadThumbFile(file){
-    var th=thumbState;
-    thumbAct("upload",async function(){
-      var blob=await prepareThumbImage(file);
-      var r=await api("/api/look_thumb_upload?id="+encodeURIComponent(th.id),{method:"POST",body:blob,headers:{"Content-Type":"application/octet-stream"},timeout:60000});
-      if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));
-      await thumbChanged(th.id);
-    });
-  }
-  function paintThumb(){
-    var th=thumbState,dlg=$("thumbDlg");if(!th||!th.d||!dlg.open)return;
-    var d=th.d,isDef=th.id==="default",inherit=!isDef&&d.inherited,src=d.source,tok=thumbPreviews.get(th.id),busy=!!th.busy;
-    var stage;
-    if(src==="image"&&d.original)stage='<img class="crop" id="thImg" alt="" draggable="false" src="'+esc(originalUrl(th.id,d.original))+'">';
-    else if(src==="image")stage='<div class="th-empty">'+icon("i-image","glyph")+'<button type="button" class="btn sm" id="thPick2"'+(busy||inherit?" disabled":"")+'>'+esc(T("thChoose"))+'</button></div>';
-    else if(tok)stage='<img alt="" src="/api/batch_thumb_img?token='+encodeURIComponent(tok)+'">';
-    else stage='<div class="th-empty">'+icon(src==="camera"?"i-camera":"i-portrait","glyph")+'</div>';
-    if(th.busy==="render"||th.busy==="upload")stage='<div class="th-empty">'+spinner()+'</div>';
-    function seg(name,opts,cur,disabled){return '<div class="seg" role="group" data-seg="'+name+'">'+opts.map(function(o){return '<button type="button" data-v="'+o[0]+'" class="'+(o[0]===cur?"on":"")+'" aria-pressed="'+(o[0]===cur)+'"'+(disabled?" disabled":"")+'>'+esc(o[1])+'</button>';}).join("")+'</div>';}
-    var sources=[["auto",T("auto")],["camera",T("thCamera")],["image",T("thImage")]];
-    if(!isDef)sources.unshift(["",T("thDefault")]);
-    var cams=(d.cameras||[]),camOpts=(d.camera?"":'<option value="">'+esc(T("none"))+'</option>')+cams.map(function(c){var sel=c.id&&c.id===d.camera;return '<option value="'+esc(c.reference)+'"'+(sel?" selected":"")+'>'+esc(c.path)+'</option>';}).join("");
-    if(d.camera&&!cams.some(function(c){return c.id===d.camera;}))camOpts='<option value="" selected>'+esc(T("missing"))+'</option>'+camOpts;
-    var html='<div class="dlg-head"><h2 id="thumbHeading">'+esc(isDef?T("thDefaultTitle"):T("thumbnail"))+'</h2>'+(isDef?'':tape(th.id,d.name||lookName(th.id)))+'</div><div class="dlg-body">'+
-      '<div class="th-stage'+(src==="image"&&d.original&&!inherit?" pan":"")+'" id="thStage">'+stage+'</div>'+
-      (src==="image"&&d.original&&!inherit?'<div class="row"><span class="lbl">'+esc(T("thZoom"))+'</span><span class="ctl grow"><input type="range" id="thZoom" min="1" max="4" step="0.01" value="'+Math.min(4,th.crop.zoom||1)+'"'+(busy?" disabled":"")+'></span></div>':'')+
-      '<div class="rows">'+
-      '<div class="row"><span class="lbl">'+esc(T("source"))+'</span><span class="ctl">'+seg("source",sources,inherit?"":src,busy)+'</span></div>'+
-      (inherit?'<div class="row"><span class="lbl sub">'+esc(T("thFollows",T(d.defSource==="camera"?"thCamera":d.defSource==="image"?"thImage":"auto"),T(d.defUpdate==="always"?"thReplace":"thKeep")))+'</span><span class="ctl"><button type="button" class="btn sm btn-ghost" id="thEditDef">'+esc(T("thEditDefault"))+'</button></span></div>':
-       (src==="camera"?'<div class="row"><span class="lbl">'+esc(T("thCamera"))+'</span><span class="ctl"><select id="thCam"'+(busy?" disabled":"")+'>'+camOpts+'</select></span></div>'+
-         '<div class="row"><span class="lbl"></span><span class="ctl"><button type="button" class="btn sm" id="thNewCam"'+(busy?" disabled":"")+'>'+esc(T("thNewCamera"))+'</button><button type="button" class="btn sm" id="thViewCam"'+(busy?" disabled":"")+'>'+esc(T("thFromView"))+'</button></span></div>':'')+
-       (src==="image"?'<div class="row"><span class="lbl">'+esc(T("thImage"))+'</span><span class="ctl"><button type="button" class="btn sm" id="thPick"'+(busy?" disabled":"")+'>'+esc(T("thChoose"))+'</button></span></div>':'')+
-       '<div class="row"><span class="lbl">'+esc(T("thOnUpload"))+'</span><span class="ctl">'+seg("update",[["always",T("thReplace")],["keep",T("thKeep")]],d.update,busy)+'</span></div>')+
-      '</div>'+(th.note?'<p class="up-msg warn-t" role="status">'+esc(th.note)+'</p>':'')+
-      '<input type="file" id="thFile" accept="image/*" hidden></div>'+
-      '<div class="dlg-foot">'+(isDef||src==="image"?'':'<button type="button" class="btn" id="thRender"'+(busy?" disabled":"")+'>'+esc(T("thRender"))+'</button>'+(tok?'<button type="button" class="btn btn-ghost" id="thFreeze"'+(busy?" disabled":"")+'>'+esc(T("thFreeze"))+'</button>':''))+
-      '<span class="grow"></span><button type="button" class="btn btn-primary" id="thDone">'+esc(T("done"))+'</button></div>';
-    dlg.innerHTML=html;
-    var img=$("thImg");
-    if(img){var place=function(){var c=placeCrop(img,th.crop);if(c){th.crop={cx:c.cx,cy:c.cy,zoom:c.zoom};img.classList.add("ready");}};if(img.complete&&img.naturalWidth)place();else img.onload=place;}
-    dlg.querySelectorAll("[data-seg]").forEach(function(group){group.querySelectorAll("button").forEach(function(b){b.onclick=function(){
-      var v=b.dataset.v,name=group.dataset.seg;if(b.classList.contains("on"))return;
-      thumbAct("set",function(){
-        var f={};f[name]=v;
-        if(name==="source"&&v==="camera"&&!d.camera){var first=(d.cameras||[]).find(function(c){return c.id;});if(first)f.camera=first.reference;}
-        return thumbSet(f);
-      });
-    };});});
-    if($("thCam"))$("thCam").onchange=function(){var v=this.value;if(v)thumbAct("set",function(){return thumbSet({camera:v});});};
-    if($("thNewCam"))$("thNewCam").onclick=function(){thumbAct("camera",function(){return api("/api/look_thumb_camera?id="+encodeURIComponent(th.id)+"&from=auto").then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));return thumbChanged(th.id);});});};
-    if($("thViewCam"))$("thViewCam").onclick=function(){thumbAct("camera",function(){return api("/api/look_thumb_camera?id="+encodeURIComponent(th.id)+"&from=view").then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));return thumbChanged(th.id);});});};
-    var pick=function(){$("thFile").click();};
-    if($("thPick"))$("thPick").onclick=pick;if($("thPick2"))$("thPick2").onclick=pick;
-    $("thFile").onchange=function(){if(this.files&&this.files[0])uploadThumbFile(this.files[0]);};
-    var render=function(){thumbAct("render",function(){
-      return api("/api/look_thumb_preview?id="+encodeURIComponent(th.id),{timeout:180000}).then(function(r){
-        if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));
-        thumbPreviews.set(th.id,r.token);if(r.message)th.note=r.message;
-        if($("uploadDlg").open&&upload.step==="review")paintUpload();
-      });
-    });};
-    if($("thRender"))$("thRender").onclick=render;
-    if($("thFreeze"))$("thFreeze").onclick=function(){thumbAct("set",function(){return api("/api/look_thumb_freeze?id="+encodeURIComponent(th.id)+"&token="+encodeURIComponent(tok)).then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));return thumbChanged(th.id);});});};
-    if($("thEditDef"))$("thEditDef").onclick=function(){openThumb("default");};
-    $("thDone").onclick=function(){dlg.close();};
-    // Crop: drag to pan, wheel or slider to zoom. Saves after a short pause.
-    var stageNode=$("thStage");
-    function saveCrop(){clearTimeout(th.saveTimer);th.saveTimer=setTimeout(function(){
-      var c=th.crop;api("/api/look_thumb_set?id="+encodeURIComponent(th.id)+"&cropX="+c.cx.toFixed(4)+"&cropY="+c.cy.toFixed(4)+"&cropZoom="+c.zoom.toFixed(3))
-        .then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));th.d.cropX=c.cx;th.d.cropY=c.cy;th.d.cropZoom=c.zoom;return thumbChanged(th.id);}).catch(function(e){toast(e.message,"err");});
-    },350);}
-    function setCrop(next){var c=placeCrop(img,next);if(c){th.crop={cx:c.cx,cy:c.cy,zoom:c.zoom};if($("thZoom"))$("thZoom").value=Math.min(4,c.zoom);saveCrop();}}
-    if(img&&stageNode.classList.contains("pan")){
-      stageNode.onpointerdown=function(e){
-        if(busy||!img.naturalWidth)return;e.preventDefault();stageNode.setPointerCapture(e.pointerId);
-        var start={x:e.clientX,y:e.clientY,cx:th.crop.cx,cy:th.crop.cy},rect=stageNode.getBoundingClientRect();
-        var win=cropWindow(img.naturalWidth,img.naturalHeight,th.crop.zoom,th.crop.cx,th.crop.cy);
-        stageNode.onpointermove=function(m){setCrop({zoom:th.crop.zoom,cx:start.cx-(m.clientX-start.x)/rect.width*win.u,cy:start.cy-(m.clientY-start.y)/rect.height*win.v});};
-        stageNode.onpointerup=stageNode.onpointercancel=function(){stageNode.onpointermove=null;};
-      };
-      stageNode.onwheel=function(e){if(busy)return;e.preventDefault();setCrop({cx:th.crop.cx,cy:th.crop.cy,zoom:Math.min(4,Math.max(1,th.crop.zoom*Math.exp(-e.deltaY*0.0015)))});};
-      if($("thZoom"))$("thZoom").oninput=function(){setCrop({cx:th.crop.cx,cy:th.crop.cy,zoom:Number(this.value)});};
-    }
-    if(!inherit&&!busy){
-      stageNode.ondragover=function(e){e.preventDefault();stageNode.classList.add("drop");};
-      stageNode.ondragleave=function(){stageNode.classList.remove("drop");};
-      stageNode.ondrop=function(e){e.preventDefault();stageNode.classList.remove("drop");var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)uploadThumbFile(f);};
-    }
-  }
-  document.addEventListener("paste",function(e){
-    var dlg=$("thumbDlg");if(!dlg||!dlg.open||!thumbState||!thumbState.d||thumbState.busy)return;
-    if(thumbState.id!=="default"&&thumbState.d.inherited)return;
-    var items=(e.clipboardData&&e.clipboardData.items)||[];
-    for(var i=0;i<items.length;i++)if(items[i].kind==="file"&&/^image\//.test(items[i].type)){e.preventDefault();uploadThumbFile(items[i].getAsFile());return;}
-  });
 
   /* ---------- Upload avatar (one avatar) ---------- */
   var scene={review:null,job:"",timer:0};
@@ -2285,6 +2420,7 @@
       '<section class="set-sec"><h3>'+esc(T("looks"))+'</h3>'+
         '<label class="set-row"><span>'+esc(T("multipleLooks"))+'</span><input type="checkbox" class="sw" id="setMulti"'+(multi?" checked":"")+'></label>'+
         '<label class="set-row"><span>'+esc(T("baseAvatar"))+'</span><select id="setBase"'+(s.avatarBaseEditable?"":" disabled")+'>'+bases.map(function(b){return '<option value="'+esc(b.guid)+'"'+(b.guid===(s.avatarOverrideGuid||"")?" selected":"")+' title="'+esc(b.path||"")+'">'+esc(b.name)+'</option>';}).join("")+'</select></label>'+
+        (multi?'<label class="set-row"><span>'+esc(T("everyUpload"))+'</span><input type="checkbox" class="sw" id="setPhotos" disabled></label>':'')+
       '</section>'+
       '<section class="set-sec"><h3>'+esc(T("tools"))+'</h3>'+
         '<label class="set-row"><span>'+esc(T("menuLayout"))+'</span><input type="checkbox" class="sw" id="setToolMenu"'+(stored("wardrobeV2.tool.menu","0")==="1"?" checked":"")+'></label>'+
@@ -2301,6 +2437,16 @@
     window.WardrobeUpdates.refresh(s.wardrobeVersion,LT);
     $("setClose").onclick=function(){dlg.close();};
     $("setLang").onchange=function(){R.store("wardrobeLang",this.value);loadLangs().then(function(){applyStrings();openSettings();relocalize();});};
+    // For looks without a photo of their own.
+    if($("setPhotos")){
+      var every=$("setPhotos");
+      api("/api/look_thumb?id=default",{method:"GET"}).then(function(d){if(d&&d.ok){every.checked=d.update==="always";every.disabled=false;}}).catch(function(){});
+      every.onchange=function(){
+        var want=every.checked;every.disabled=true;
+        api(want?"/api/look_studio_save?id=default&auto=1":"/api/look_thumb_set?id=default&update=keep").then(function(r){if(!r||!r.ok)throw new Error(r&&r.message||T("failed"));loadBatchState(true);})
+          .catch(function(e){every.checked=!want;toast(e.message,"err");}).finally(function(){every.disabled=false;});
+      };
+    }
     $("setMulti").onchange=function(){
       var box=this,want=box.checked;box.disabled=true;workflowRevision++;
       api("/api/workflow?mode="+(want?"multi-avatar":"one-avatar")).then(function(r){
@@ -2380,6 +2526,8 @@
       if(fit){closeFit();return;}
       if(item){closeItem();return;}
     }
+    // [ and ] walk through the looks from anywhere on the page.
+    if((event.key==="["||event.key==="]")&&!typing&&!fit&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!document.querySelector("dialog[open]")){event.preventDefault();stepLook(event.key==="]"?1:-1);return;}
     if(typing||fit||!item||!item.variants||item.variants.length<2)return;
     if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();selectVariant((item.i+(event.key==="ArrowRight"?1:-1)+item.variants.length)%item.variants.length);}
   });

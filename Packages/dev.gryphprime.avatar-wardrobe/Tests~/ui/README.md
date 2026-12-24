@@ -14,7 +14,7 @@ Each run writes `results/<time>/index.html`, `report.json`, and one screenshot p
 
 **Window sizes:** laptop 1280×800, desktop 1440×900, wide 2000×1035, ultra 2560×1440, phone 390×844.
 
-**Steps:** load, open the item with the most variants, open the look picker and switch looks (then switch back), worn item → Fit, the Looks page (grid, then list with the inspector), the size slider in both layouts, check two looks, copy them to another avatar (review; on the mock the copy also runs), upload review (with both thumbnail dialogs), Settings, Activity. On the mock, the first window size also runs **queue**: wear three items quickly, wear one after a Unity reload, wear one while Unity is busy, opening another item meanwhile, and create a look from the item panel and wear into it before Unity has made it.
+**Steps:** load, open the item with the most variants, open the look picker and switch looks (then switch back), switch from the look strip and with the bracket keys, worn item → Fit, the Looks page (grid, then list with the inspector), the size slider in both layouts, check two looks, copy them to another avatar (review; on the mock the copy also runs), upload review (with the photo studio for two looks), Settings, Activity. On the mock, the first window size also runs **queue**: wear three items quickly, wear one after a Unity reload, wear one while Unity is busy, opening another item meanwhile, wear an item in a new look (one click, no overlap with the old look), and undo a quick wear from a card. It also uses the avatar a look already has from another scene (**shared-avatar**), and in the studio crops an own picture, turns the live view, takes, retakes and uses a photo, and adds and removes a picture (**studio-edit**).
 
 On the mock, the first window size also reloads the page to check that the checked looks come back (they are saved in Unity), and edits platforms, an invalid avatar ID and menu groups in the inspector.
 
@@ -31,7 +31,7 @@ Against Unity the steps only read data, with two exceptions: switching looks, an
 - controls don't overlap
 - controls are at least 24px on a phone
 - headings and labels are not covered by other elements
-- look cards on the Looks page are square
+- look pictures are 4:3, like VRChat's avatar picture
 
 **Timing budgets:**
 
@@ -49,7 +49,7 @@ Against Unity the steps only read data, with two exceptions: switching looks, an
 | Change after a Unity reload | applies by itself |
 | Change while Unity is busy | shown as waiting; other items still open |
 
-**Mock server** (`mock_server.py`): it runs Unity's main-thread requests one at a time, with timings measured on a real project. Redundant requests therefore queue up the same way they do in the editor. `--latency 2` makes the server twice as slow. `--img DIR` serves real `.webp` thumbnails instead of placeholders.
+**Mock server** (`mock_server.py`): it runs Unity's main-thread requests one at a time, with timings measured on a real project. Redundant requests therefore queue up the same way they do in the editor. `--latency 2` makes the server twice as slow. `--looks N` keeps the first N looks (0 and 1 show the empty and single states). Photos are a drawn character that follows the studio's settings. `--img DIR` serves real `.webp` thumbnails instead of placeholders.
 
 Writes behave like Unity's queue: a `202` with a receipt ID, applied one at a time (`--write-ms`, default 400) and polled through `/api/write_result`. `POST /mock/reload` starts a new session, so writes signed with the old one get Unity's `409 session-changed`. `POST /mock/busy?ms=N` stalls the write worker, like Unity importing or compiling.
 

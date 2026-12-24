@@ -87,6 +87,7 @@ namespace OutfitToggleGenerator
                 case "/photo-history.css": uiFile = "photo-history.css"; uiMime = "text/css"; break;
                 case "/drag-drop.js": uiFile = "drag-drop.js"; uiMime = "application/javascript"; break;
                 case "/organize.js": uiFile = "organize.js"; uiMime = "application/javascript"; break;
+                case "/photo-studio.js": uiFile = "photo-studio.js"; uiMime = "application/javascript"; break;
                 case "/catalog-actions.js": uiFile = "catalog-actions.js"; uiMime = "application/javascript"; break;
                 case "/preset-appearance.js": uiFile = "preset-appearance.js"; uiMime = "application/javascript"; break;
                 case "/appearance-editor.js": uiFile = "appearance-editor.js"; uiMime = "application/javascript"; break;

@@ -34,7 +34,6 @@ namespace ShiroTools
         [Serializable] public class WebStudioDto
         {
             public string settings = "";      // StudioSettings as JSON
-            public string background = "";    // the project's plain background colour
             public int saved;                 // 1 = this Look has its own settings
             public List<string> poses = new List<string>(), hands = new List<string>(), lights = new List<string>();
             public List<WebClipDto> faces = new List<WebClipDto>();

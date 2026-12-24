@@ -320,10 +320,11 @@ namespace OutfitToggleGenerator
             const string shared = "\"avatarRootName\": \"Avatar_Wardrobe_first\"";
             var at = file.LastIndexOf(shared, StringComparison.Ordinal);
             file = file.Substring(0, at) + "\"avatarRootName\": \"Avatar_Wardrobe_" + look.id + "\"" + file.Substring(at + shared.Length);
-            var unnamed = file.IndexOf("\"baseName\": \"\"", StringComparison.Ordinal);
-            AvatarWardrobePresets.RestoreSettings(file.Substring(0, unnamed) + "\"baseName\": \"Identity avatar\"" + file.Substring(unnamed + "\"baseName\": \"\"".Length));
+            AvatarWardrobePresets.RestoreSettings(file.Replace("\"baseName\": \"\"", "\"baseName\": \"Avatar\""));
             Assert.IsEmpty(AvatarWardrobePresets.GetPresetStatus(look.id).blueprintId);
             AvatarWardrobeServer.SceneAvatar = copy;
+            var offers = AvatarWardrobePresets.UploadLinks(look.id);
+            Assert.AreEqual(1, offers.Count(o => o.suggested == 1));
             Assert.AreEqual(1, AvatarWardrobeServer.LinkLooks(look.id, "suggested").ok);
             Assert.AreEqual(Uploaded, AvatarWardrobePresets.GetPresetStatus(look.id).blueprintId);
         }

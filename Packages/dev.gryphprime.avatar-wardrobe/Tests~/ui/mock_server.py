@@ -22,6 +22,7 @@ ap.add_argument('--web', required=True)
 ap.add_argument('--img', default='')
 ap.add_argument('--port', type=int, default=8791)
 ap.add_argument('--latency', type=float, default=1.0, help='scale for simulated main-thread time (0 disables)')
+ap.add_argument('--looks', type=int, default=-1, help='keep only the first N looks')
 ap.add_argument('--write-ms', type=int, default=400, help='time Unity spends applying each queued write')
 args = ap.parse_args()
 WEB = Path(args.web).resolve()
@@ -59,8 +60,8 @@ LOOK_NAMES = ['First', 'Frost Maid', 'Urban Dolly', 'Nascent', "Lily's Whisper",
               'tech mesh', 'yakimochi', 'rider', 'hansori', 'useable', 'arowen', 'Combo1', 'Sleep', 'Nova', 'stella', 'dolphin', 'dive vibe',
               'black cat', 'everafter', 'Combo2', 'astraea', 'umbra', 'lounge', 'ace bunny', 'street chic', 'salt line', 'amakoi', 'qingtian',
               'marquise', 'cyborg']
-LOOKS = [(gid(n)[:6], n) for n in LOOK_NAMES]
-STATE = {'mode': 'multi-avatar', 'selected': LOOKS[0][0], 'installed': [], 'job': None, 'rev': 0, 'session': 's1', 'busyUntil': 0, 'nextId': 1000}
+LOOKS = [(gid(n)[:6], n) for n in (LOOK_NAMES if args.looks < 0 else LOOK_NAMES[:args.looks])]
+STATE = {'mode': 'multi-avatar', 'selected': LOOKS[0][0] if LOOKS else 'common', 'installed': [], 'job': None, 'rev': 0, 'session': 's1', 'busyUntil': 0, 'nextId': 1000}
 
 def wear(fi, k, target):
     f = FAMILIES[fi]; v = f['variants'][k]; STATE['nextId'] += 1
@@ -70,7 +71,7 @@ def wear(fi, k, target):
 for idx, (lid, _) in enumerate(LOOKS):
     for j in range(1 + (idx * 3) % 5):
         fi = (idx * 7 + j * 3 + 3) % len(FAMILIES); wear(fi, j % len(FAMILIES[fi]['variants']), lid)
-wear(1, 5, LOOKS[1][0])
+if len(LOOKS) > 1: wear(1, 5, LOOKS[1][0])
 for j in range(3): wear(40 + j, 0, 'common')
 
 # Unity's queued writes: receipt saved on acceptance, applied in order on one worker.
@@ -101,6 +102,7 @@ def apply_write(p, q):
             old = next((x for x in worn if str(x['instanceId']) == q.get('replaceId')), None) or next((x for x in worn if x['guid'] == q.get('replaceGuid')), None)
             if old: STATE['installed'].remove(old)
         wear(FAMILIES.index(f), f['variants'].index(v), target)
+        if target != 'common': STATE['selected'] = target
         return {'ok': 1, 'message': 'Wearing ' + f['name']}
     if p == '/api/preset_remove_item':
         worn = [x for x in STATE['installed'] if x['guid'] == q.get('guid') and x['target'] == target]
@@ -172,20 +174,65 @@ def placeholder(guid):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="#000"/>'
             '<rect x="98" y="40" width="60" height="60" rx="30" fill="hsl(%d 30%% 60%%)"/><path d="M70 230 98 110h60l28 120z" fill="hsl(%d 25%% 45%%)"/></svg>' % (hue, hue)).encode()
 
-# Per-Look thumbnail plans (Upload/OutfitThumbnails.cs). The first look uses a cropped
-# image, the second a scene camera kept on re-upload; the rest follow the default.
-THUMB = {'default': {'source': 'auto', 'update': 'keep', 'camera': '', 'original': '', 'cropX': .5, 'cropY': .5, 'cropZoom': 1}}
+# Pictures of looks (Upload/OutfitThumbnails.cs, Upload/OutfitPhotos.cs). The first look uses the user's own cropped
+# picture, some have taken photos, the rest have none.
+STUDIO = {'framing': 'bust', 'camera': '', 'yaw': 0, 'pitch': 0, 'roll': 0, 'panX': 0, 'panY': 0, 'zoom': 1, 'fov': 24, 'bg': 'gradient', 'color': '#4B4C57', 'color2': '#17171B',
+          'bgImage': '', 'light': 'soft', 'lightYaw': 0, 'lightPower': 1, 'pose': 'stand', 'poseTime': 0, 'hands': '', 'face': ''}
+THUMB = {'default': {'source': 'auto', 'update': 'keep', 'camera': '', 'original': '', 'photos': [], 'studio': None}}
+FILES = {}
 CAMERAS = [{'id': 'cam1', 'reference': 'iid:1', 'name': 'Thumbnail Camera', 'path': 'MAYO_Kaihen (2)/Thumbnail Camera', 'underAvatar': 1},
            {'id': '', 'reference': 'iid:2', 'name': 'Main Camera', 'path': 'Main Camera', 'underAvatar': 0}]
+LINKS = {}
+def settings_of(look_id):
+    return THUMB.setdefault(look_id, {'source': '', 'update': '', 'camera': '', 'original': '', 'photos': [], 'studio': None})
 def thumb_plan(look_id):
+    own = THUMB.get(look_id); inherited = look_id != 'default' and (not own or not own['source'])
+    base = THUMB['default'] if inherited else own
+    now = next((p for p in base['photos'] if p['file'] == base['original']), {})
+    return {'source': base['source'], 'update': base['update'] or 'keep', 'camera': base['camera'], 'original': base['original'], 'inherited': int(inherited),
+            'cropX': now.get('cropX', .5), 'cropY': now.get('cropY', .5), 'cropZoom': now.get('cropZoom', 1)}
+def cover_of(look_id):
     own = THUMB.get(look_id)
-    if look_id != 'default' and (not own or not own.get('source')): return dict(THUMB['default'], inherited=1)
-    return dict(own, inherited=0)
+    if not own or not own['photos']: return {}
+    p = next((x for x in own['photos'] if x['file'] == own['original']), own['photos'][-1])
+    return {'cover': p['file'], 'coverX': p['cropX'], 'coverY': p['cropY'], 'coverZoom': p['cropZoom'], 'ownPicture': int(p['own'] and own['source'] == 'image')}
 def wide_image(w, h, label):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><defs><linearGradient id="g" x1="0" x2="1">'
             '<stop offset="0" stop-color="#3b2a5c"/><stop offset="1" stop-color="#c46a8a"/></linearGradient></defs><rect width="%d" height="%d" fill="url(#g)"/>'
             '<circle cx="%d" cy="%d" r="%d" fill="#f2d43d"/><text x="40" y="%d" font-size="64" fill="#fff" font-family="sans-serif">%s</text></svg>'
             % (w, h, w, h, w, h, w // 2, h // 2, h // 5, h - 50, label)).encode()
+# A drawn character that reacts to the studio settings, so framing, pose, light and background can be checked without Unity.
+ARMS = {'stand': ((-34, 128), (-30, 176)), 'hips': ((-66, 124), (-30, 152)), 'wave': ((-62, 104), (-74, 44)), 'cheer': ((-52, 52), (-64, 0)), 'paws': ((-48, 124), (-26, 82)),
+        'shy': ((-42, 132), (-6, 166)), 'think': ((-44, 132), (-10, 74)), 'salute': ((-68, 72), (-24, 28)), 'reach': ((-52, 112), (-78, 100)), 'peace': ((-54, 116), (-46, 52))}
+def character(look_id, s):
+    s = dict(STUDIO, **(s or {})); hue = int(gid(look_id)[:2], 16) * 360 // 256
+    skin, hair, cloth = '#f3d3c4', 'hsl(%d 38%% 38%%)' % ((hue + 40) % 360), 'hsl(%d 46%% 58%%)' % hue
+    pose = s['pose'] if s['pose'] in ARMS else 'stand'; one = pose in ('wave', 'peace', 'salute', 'reach', 'think')
+    def arm(side, a):
+        (ex, ey), (hx, hy) = a
+        return '<path d="M%g 92 L%g %g L%g %g" fill="none" stroke="%s" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="%g" cy="%g" r="8" fill="%s"/>' % (side * 28, side * -ex, ey, side * -hx, hy, cloth, side * -hx, hy, skin)
+    turn = max(-1, min(1, ((s['yaw'] + 180) % 360 - 180) / 90)); smile = s['face'] == 'clip:smile'; eyes = 'M-17 34q6 -8 12 0M5 34q6 -8 12 0' if smile else ''
+    face = ('<path d="%s" stroke="#4a3038" stroke-width="3" fill="none" stroke-linecap="round"/>' % eyes) if eyes else '<ellipse cx="-11" cy="34" rx="4.5" ry="7" fill="#4a3038"/><ellipse cx="11" cy="34" rx="4.5" ry="7" fill="#4a3038"/>'
+    mouth = {'clip:smile': 'M-6 47q6 8 12 0', 'clip:angry': 'M-6 51q6 -7 12 0', 'clip:surprised': 'M-3 49a3 4 0 1 0 6 0a3 4 0 1 0 -6 0'}.get(s['face'], 'M-4 49q4 3 8 0')
+    body = ('<path d="M-46 24C-50 -30 50 -30 46 24L52 120Q0 96 -52 120Z" fill="%s"/>' % hair + '<rect x="-14" y="150" width="12" height="104" rx="6" fill="%s"/><rect x="4" y="150" width="12" height="104" rx="6" fill="%s"/>' % (skin, skin)
+            + '<path d="M-30 84H30L54 186Q0 202 -54 186Z" fill="%s"/>' % cloth + arm(1, ARMS['stand'] if one else ARMS[pose]) + arm(-1, ARMS[pose])
+            + '<g transform="translate(%g 0) rotate(%g 0 30)">' % (turn * 10, 7 if pose in ('peace', 'paws', 'wave') else 0) + '<ellipse cx="0" cy="32" rx="34" ry="34" fill="%s"/>' % skin + '<g transform="translate(%g 0)">%s<path d="%s" stroke="#a4525f" stroke-width="2.6" fill="none"/></g>' % (turn * 14, face, mouth)
+            + '<path d="M-38 34C-40 -16 40 -16 38 34Q24 8 0 12Q-22 8 -38 34Z" fill="%s"/></g>' % hair)
+    span, mid = {'face': (92, 26), 'bust': (170, 58), 'body': (330, 108)}.get(s['framing'], (230, 80)); span = span / s['zoom'] * (1 + (s['fov'] - 24) / 400)
+    cx, cy = s['panX'] * span / 2, mid - s['panY'] * span / 2 + s['pitch'] * .3
+    tint = {'studio': ('#fff', .06), 'dramatic': ('#0b1030', .5), 'warm': ('#ff9d4d', .25), 'neon': ('#b43cff', .3), 'scene': ('#fff', 0)}.get(s['light'], ('#fff', 0)); dark = max(0, min(.7, (1 - s['lightPower']) * .7))
+    if s['framing'] == 'camera': bg = '<rect width="1200" height="900" fill="#6f8c7a"/><rect y="620" width="1200" height="280" fill="#46584d"/>'
+    elif s['bg'] == 'image' and s['bgImage']: bg = '<rect width="1200" height="900" fill="#345"/><circle cx="900" cy="200" r="120" fill="#fd8"/>'
+    elif s['bg'] == 'color': bg = '<rect width="1200" height="900" fill="%s"/>' % s['color']
+    else: bg = '<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs><rect width="1200" height="900" fill="url(#b)"/>' % (s['color'], s['color2'])
+    k = 900 / span
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">%s<g transform="rotate(%g 600 450) translate(%g %g) scale(%g) scale(%g 1)">%s</g><rect width="1200" height="900" fill="%s" opacity="%g"/><rect width="1200" height="900" fill="#000" opacity="%g"/></svg>'
+            % (bg, s['roll'], 600 - cx * k, 450 - cy * k, k, 1 - abs(turn) * .25, body, tint[0], tint[1], dark)).encode()
+def store_photo(data): name = '%032x.jpg' % (len(FILES) + 1 + int(time.time() * 1000)); FILES[name] = data; return name
+def use_photo(own, photo): own.update(source='image', update='always', original=photo['file'])
+def add_photo(look_id, data, own=False, studio=None, crop=(.5, .5, 1)):
+    st = settings_of(look_id); photo = {'file': store_photo(data), 'own': int(own), 'taken': '2026-12-23 21:%02d' % (len(FILES) % 60), 'studio': json.dumps(studio or STUDIO), 'cropX': crop[0], 'cropY': crop[1], 'cropZoom': crop[2]}
+    st['photos'].append(photo); return photo
 
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -275,39 +322,78 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, placeholder(g), 'image/svg+xml') if img else self.send(404, {'ok': 0})
         if p in ('/api/install', '/api/preset_remove_item', '/api/preset_save', '/api/preset_delete') and self.command == 'POST':
             return self.send(200, apply_write(p, q))
+        look = q.get('id', '')
+        if p == '/api/look_shot':
+            if q.get('fresh'): time.sleep(.25 * args.latency)
+            return self.send(200, character(look, json.loads(q['s'])), 'image/svg+xml')
+        if p == '/api/look_photo': return self.send(200, FILES[q['file']], 'image/svg+xml') if q.get('file') in FILES else self.send(404, {'ok': 0, 'message': 'This photo is no longer in the album.'})
         if p == '/api/look_thumb':
-            plan = thumb_plan(q.get('id', ''))
-            return self.send(200, dict(plan, ok=1, id=q.get('id', ''), name=dict(LOOKS).get(q.get('id'), ''), isNew=0,
-                defSource=THUMB['default']['source'], defUpdate=THUMB['default']['update'], cameras=CAMERAS))
+            plan, own = thumb_plan(look), THUMB.get(look) or {'photos': [], 'studio': None}
+            return self.send(200, dict(plan, ok=1, id=look, name=dict(LOOKS).get(look, ''), isNew=0, defSource=THUMB['default']['source'], defUpdate=THUMB['default']['update'], cameras=CAMERAS,
+                photos=[dict(x, current=int(plan['source'] == 'image' and x['file'] == plan['original'])) for x in own['photos']],
+                studio={'settings': json.dumps(own['studio'] or THUMB['default']['studio'] or STUDIO), 'saved': int(bool(own['studio'])), 'poses': ['stand', 'hips', 'wave', 'peace', 'cheer', 'paws', 'shy', 'think', 'salute', 'reach'],
+                        'hands': ['relaxed', 'open', 'fist', 'peace', 'point', 'thumbsup', 'rock', 'gun'], 'lights': ['soft', 'studio', 'dramatic', 'warm', 'neon', 'scene'],
+                        'faces': [{'id': 'clip:' + n, 'name': n.title()} for n in ('smile', 'angry', 'surprised', 'blink', 'wink', 'sad', 'cat', 'tongue', 'pout', 'sleepy', 'shocked_very_long_expression_name', 'love')]}))
+        if p == '/api/look_photo_take':
+            time.sleep(.35 * args.latency); own = settings_of(look); old = next((x for x in own['photos'] if x['file'] == q.get('retake')), None)
+            if q.get('retake') and not old: return self.send(200, {'ok': 0, 'message': 'This photo is no longer in the album.'})
+            studio = json.loads(q['s']) if q.get('s') else json.loads(old['studio']) if old else own['studio'] or THUMB['default']['studio'] or STUDIO
+            mine = any(x['own'] and x['file'] == own['original'] for x in own['photos']) and own['source'] == 'image'
+            photo = add_photo(look, character(look, studio), False, studio); use = own['original'] == q['retake'] if old else not mine
+            if old: own['photos'].remove(photo); own['photos'][own['photos'].index(old)] = photo
+            else: own['studio'] = studio
+            if use: use_photo(own, photo)
+            return self.send(200, {'ok': 1, 'file': photo['file'], 'used': int(use), 'message': ''})
+        if p in ('/api/look_photo_use', '/api/look_photo_remove'):
+            own = settings_of(look); photo = next((x for x in own['photos'] if x['file'] == q.get('file')), None)
+            if not photo: return self.send(200, {'ok': 0, 'message': 'This photo is no longer in the album.'})
+            if p.endswith('use'): use_photo(own, photo)
+            else:
+                own['photos'].remove(photo)
+                if own['original'] == photo['file']:
+                    own['original'] = ''
+                    if own['photos']: use_photo(own, own['photos'][-1])
+                    else: own.update(source='', update='')
+            return self.send(200, {'ok': 1})
+        if p == '/api/look_photo_add':
+            if q.get('as') == 'background': return self.send(200, {'ok': 1, 'file': store_photo(wide_image(1600, 900, 'Background'))})
+            photo = add_photo(look, wide_image(1600, 900, 'My picture'), True); use_photo(settings_of(look), photo)
+            return self.send(200, {'ok': 1, 'file': photo['file'], 'used': 1})
+        if p == '/api/look_studio_save':
+            own = settings_of(look)
+            if q.get('s'): own['studio'] = json.loads(q['s'])
+            if q.get('auto') == '1': own.update(source='auto', update='always')
+            elif q.get('auto') == '0':
+                if own['photos']: use_photo(own, own['photos'][-1])
+                else: own.update(source='', update='')
+            return self.send(200, {'ok': 1})
+        if p == '/api/look_studio_clip': return self.send(200, {'id': '', 'name': ''})
         if p == '/api/look_thumb_set':
-            for look_id in (q.get('id') or '').split('\n'):
-                if not look_id: continue
-                cur = THUMB.setdefault(look_id, dict(THUMB['default'], source=''))
-                if not cur.get('source') and look_id != 'default': cur.update({k: v for k, v in THUMB['default'].items()})
-                if 'source' in q: cur['source'] = q['source']
-                if 'camera' in q: cur['camera'] = next((c['id'] or 'cam2' for c in CAMERAS if c['reference'] == q['camera']), q['camera']); cur['source'] = q.get('source', 'camera')
-                for k in ('update',): 
-                    if k in q: cur[k] = q[k]
-                for k in ('cropX', 'cropY', 'cropZoom'):
-                    if k in q: cur[k] = float(q[k])
+            for look_id in look.split('\n'):
+                own = settings_of(look_id)
+                if not own['source']: own['source'] = THUMB['default']['source']
+                if 'update' in q: own['update'] = q['update']
+                for x in own['photos']:
+                    if x['file'] == own['original']: x.update({k: float(q[k]) for k in ('cropX', 'cropY', 'cropZoom') if k in q})
             return self.send(200, {'ok': 1})
-        if p == '/api/look_thumb_original': return self.send(200, wide_image(1600, 900, 'VRChat photo'), 'image/svg+xml')
-        if p == '/api/look_thumb_upload':
-            cur = THUMB.setdefault(q.get('id', ''), {}); cur.update(source='image', original='up%d' % int(time.time()), cropX=.5, cropY=.5, cropZoom=1)
-            cur.setdefault('update', 'keep'); cur.setdefault('camera', '')
-            return self.send(200, {'ok': 1})
-        if p == '/api/look_thumb_preview': return self.send(200, {'ok': 1, 'token': 't' + q.get('id', ''), 'used': thumb_plan(q.get('id', ''))['source'], 'message': ''})
-        if p == '/api/batch_thumb_img': return self.send(200, wide_image(1200, 900, 'Render'), 'image/svg+xml')
         if p == '/api/look_thumb_camera':
+            if q.get('from', '').startswith('iid:'):
+                cam = next(c for c in CAMERAS if c['reference'] == q['from']); cam['id'] = cam['id'] or 'cam9'; return self.send(200, {'ok': 1, 'message': cam['id']})
             CAMERAS.insert(0, {'id': 'cam%d' % (len(CAMERAS) + 1), 'reference': 'iid:%d' % (len(CAMERAS) + 1), 'name': 'Thumbnail Camera', 'path': 'MAYO_Kaihen (2)/Thumbnail Camera %d' % len(CAMERAS), 'underAvatar': 1})
-            cur = THUMB.setdefault(q.get('id', ''), dict(THUMB['default'])); cur.update(source='camera', camera=CAMERAS[0]['id'])
             return self.send(200, {'ok': 1, 'message': CAMERAS[0]['id']})
+        if p == '/api/look_links':
+            return self.send(200, {'ok': 1, 'message': '', 'links': [{'id': 'x%d' % i, 'name': n, 'avatar': 'Mayo Summer', 'scene': 'summer', 'blueprintId': 'avtr_0', 'lastUpload': '2026-11-1%d 18:00' % i, 'suggested': 0} for i, n in enumerate(['Beach', 'Yukata', 'Festival'])]})
+        if p == '/api/look_link':
+            for look_id in look.split('\n'):
+                if q.get('from'): LINKS[look_id] = {'linkId': '', 'linkScene': '', 'sharedScenes': ['summer'], 'blueprintId': 'avtr_87654321-1234-1234-1234-1234567890ab', 'lastUpload': '2026-11-19 18:00'}
+                else: LINKS[look_id] = {'linkId': '', 'linkScene': '', 'sharedScenes': [], 'blueprintId': '', 'lastUpload': ''}
+            return self.send(200, {'ok': 1, 'message': '1'})
         if p == '/api/batch_state':
             def row(i, a, b):
                 plan = thumb_plan(a)
                 return {**{'id': a, 'name': b, 'blueprintId': '' if i % 3 == 0 else 'avtr_12345678-1234-1234-1234-1234567890ab', 'win': 1, 'and': 1 if i % 2 else 0, 'ios': 0, 'include': 1, 'members': [], 'lastUpload': '' if i % 3 == 0 else '2026-11-2%d 18:%02d' % (i % 4, i * 7 % 60)}, **CONF.get(a, {}),
-                        'thumbSource': plan['source'], 'thumbUpdate': plan['update'], 'thumbInherited': plan['inherited'], 'thumbOriginal': plan['original'] if plan['source'] == 'image' else '',
-                        'thumbCropX': plan['cropX'], 'thumbCropY': plan['cropY'], 'thumbCropZoom': plan['cropZoom']}
+                        'thumbSource': plan['source'], 'thumbUpdate': plan['update'], 'thumbInherited': plan['inherited'], 'cover': '', 'ownPicture': 0, **cover_of(a),
+                        'sharedScenes': ['summer', 'halloween'] if i == 1 else [], 'linkId': 'x1' if i in (3, 6) else '', 'linkScene': 'summer' if i in (3, 6) else '', **LINKS.get(a, {})}
             return self.send(200, {'ok': 1, 'presets': [row(i, a, b) for i, (a, b) in enumerate(LOOKS)],
                 'failed': [], 'defaults': {'release': 'private'}, 'batchActive': 1 if STATE['job'] and not STATE['job']['done'] else 0})
         if p == '/api/batch_upload_presets':
@@ -332,7 +418,10 @@ class H(BaseHTTPRequestHandler):
         if p.startswith('/api/'): return self.send(200, {'ok': 1, 'message': 'ok'})
         return self.send(404, {'ok': 0})
 
-THUMB[LOOKS[0][0]] = {'source': 'image', 'update': 'always', 'camera': '', 'original': 'seed', 'cropX': .42, 'cropY': .5, 'cropZoom': 1.3}
-THUMB[LOOKS[1][0]] = {'source': 'camera', 'update': 'keep', 'camera': 'cam1', 'original': '', 'cropX': .5, 'cropY': .5, 'cropZoom': 1}
+if LOOKS: use_photo(settings_of(LOOKS[0][0]), add_photo(LOOKS[0][0], wide_image(1600, 900, 'VRChat photo'), True, None, (.42, .5, 1.3)))
+for n, (look_id, _) in enumerate(LOOKS[1:16]):
+    if n % 5 == 2: continue
+    shot = dict(STUDIO, pose=['hips', 'peace', 'stand', 'wave', 'paws', 'shy'][n % 6], face='clip:smile' if n % 2 else '', color=['#FFC2D6', '#BFD9FF', '#4B4C57', '#C9F2DC', '#FFE2A8', '#CDBBFF'][n % 6], color2=['#B45C86', '#4C6FA8', '#17171B', '#3E8A6B', '#D07A3F', '#5B4796'][n % 6])
+    for extra in range(1 + (n == 0) * 7): use_photo(settings_of(look_id), add_photo(look_id, character(look_id, dict(shot, pose=['hips', 'peace', 'wave', 'cheer', 'paws', 'shy', 'think', 'salute'][extra] if n == 0 else shot['pose'])), False, shot))
 ThreadingHTTPServer.daemon_threads = True
 ThreadingHTTPServer(('127.0.0.1', args.port), H).serve_forever()

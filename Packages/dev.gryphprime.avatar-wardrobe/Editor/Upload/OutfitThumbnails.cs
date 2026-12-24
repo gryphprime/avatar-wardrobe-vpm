@@ -668,6 +668,8 @@ namespace ShiroTools
             {
                 var avatar = WebParentAvatar();
                 if (avatar == null) return new WebResultDto { message = global::OutfitToggleGenerator.WardrobeStrings.T("install.noavatar") };
+                // A camera that is already in the scene.
+                if (!string.IsNullOrEmpty(from) && from.StartsWith("iid:", StringComparison.Ordinal)) return new WebResultDto { ok = 1, message = AdoptThumbCamera(from) };
                 var eng = WebEngine();
                 eng.LoadNewSetupDefaults();
                 var marker = CreateThumbCamera(avatar, from == "view", eng._nsBgColor);

@@ -67,7 +67,7 @@ function chromePath() {
 async function launchChrome(profile) {
   rmSync(profile, { recursive: true, force: true }); mkdirSync(profile, { recursive: true });
   const proc = spawn(chromePath(), ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--hide-scrollbars",
-    "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
+    "--no-first-run", "--no-default-browser-check", "--disable-component-update", "--disable-background-networking", "--disable-sync", "--disable-extensions", "--disk-cache-size=33554432", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
   const portFile = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
   const port = readFileSync(portFile, "utf8").split("\n")[0].trim();
@@ -167,7 +167,7 @@ function audit() {
   const layer = [...document.querySelectorAll("dialog[open]")].pop() || document;
   let covered = 0;
   for (const el of layer.querySelectorAll("h1, h2, h3, .item-title, .item-meta, .lbl, .vlabel, .card .nm, .look .nm, .opt .nm, .top-tab, #wearTitle, .worn .t")) {
-    if (covered >= 3 || !vis(el)) continue;
+    if (covered >= 3 || !vis(el) || el.classList.contains("vh")) continue;
     const r = el.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 24), y = r.top + r.height / 2;
     if (x < 0 || y < 0 || x > vw || y > vh) continue;
     // Scrolled out of its own scroller: clipped on purpose, not covered.
@@ -220,9 +220,8 @@ function audit() {
     }
   }
   if (!desktop) for (const el of controls) { const r = el.getBoundingClientRect(); if (r.height < 24 && r.width < 24 && el.closest("main, aside, .top")) { add("small-target", "A control is smaller than 24px on a phone.", describe(el)); break; } }
-  // Look cards are square.
-  let skew = 0;
-  for (const m of document.querySelectorAll("#viewLooks:not([hidden]) .mosaic")) { const r = m.getBoundingClientRect(); if (skew < 1 && r.width && Math.abs(r.width - r.height) > 2) { skew++; add("look-not-square", `A look card is ${Math.round(r.width)}×${Math.round(r.height)}px instead of square.`, describe(m)); } }
+  // Look cards have the 4:3 shape of VRChat's avatar picture.
+  for (const m of document.querySelectorAll("#viewLooks:not([hidden]) .mosaic, .st-pic, .ph-well")) { const r = m.getBoundingClientRect(); if (r.width && Math.abs(r.width * 3 / 4 - r.height) > 2) { add("look-not-4-3", `A look picture is ${Math.round(r.width)}×${Math.round(r.height)}px instead of 4:3.`, describe(m)); break; } }
   return out;
 }
 
@@ -259,48 +258,69 @@ await page.send("Runtime.enable"); await page.send("Log.enable"); await page.sen
 await page.send("Network.setCacheDisabled", { cacheDisabled: false });
 await page.send("Page.addScriptToEvaluateOnNewDocument", { source: PAGE_HELPERS });
 
-const inflight = () => net_.filter((r) => !r.end && r.path.startsWith("/api/") && r.path !== "/api/thumb").length;
+const inflight = () => net_.filter((r) => !r.end && r.path.startsWith("/api/") && r.path !== "/api/thumb" && r.path !== "/api/look_photo").length;
 async function settle(quiet = 500, max = 12000) {
   const end = Date.now() + max; let calm = 0;
   while (Date.now() < end) { if (inflight() === 0) { calm += 100; if (calm >= quiet) return true; } else calm = 0; await sleep(100); }
   return false;
 }
-const apiSince = (mark) => net_.slice(mark).filter((r) => r.path.startsWith("/api/") && r.path !== "/api/thumb");
+const apiSince = (mark) => net_.slice(mark).filter((r) => r.path.startsWith("/api/") && r.path !== "/api/thumb" && r.path !== "/api/look_photo");
 const countBy = (rows) => rows.reduce((m, r) => ((m[r.path] = (m[r.path] || 0) + 1), m), {});
 
-// Mock only, once per run (it changes the first look's plan): drag-to-crop, drop-to-upload, source switches.
+// Mock only, once per run (it changes the first look's album): crop the user's own picture, take a photo beside it,
+// retake that photo, use it, drop another picture in, remove one.
 let thumbEdited = false;
-async function thumbInteractions(issue) {
-  const label = "thumb-edit";
-  const box = await page.ev(`(() => { const r = document.getElementById("thStage").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-  const mark = net_.length;
+async function drag(selector, dx, dy) {
+  const box = await page.ev(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await page.send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
-  for (let i = 1; i <= 6; i++) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x + i * 12, y: box.y, button: "left", buttons: 1 });
-  await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x + 72, y: box.y, button: "left", clickCount: 1 });
-  await sleep(900); await settle();
+  for (let i = 1; i <= 6; i++) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x + dx * i / 6, y: box.y + dy * i / 6, button: "left", buttons: 1 });
+  await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x + dx, y: box.y + dy, button: "left", clickCount: 1 });
+}
+async function studioInteractions(issue, check) {
+  const label = "studio-edit", album = `[...document.querySelectorAll("#psAlbum [data-file]")]`, used = `(document.querySelector("#psAlbum .ps-use") || { closest: () => ({ dataset: {} }) }).closest("[data-file]").dataset.file`;
+  // The own picture: drag moves the crop and saves once.
+  await page.ev(`(async () => { ${album}[0].click(); await __wt.at(() => document.querySelector("#psStage.crop img.crop.ready"), 5000); })()`);
+  const mark = net_.length;
+  await drag("#psStage", 72, 0);
+  await sleep(700); await settle();
   const crops = net_.slice(mark).filter((r) => r.path === "/api/look_thumb_set" && /cropX=/.test(r.url));
-  if (crops.length !== 1) issue(label, "fail", "thumb-crop-save", `Dragging the crop saved ${crops.length} time(s) instead of once.`);
-  else if (!(Number(new URL(crops[0].url).searchParams.get("cropX")) < 0.42)) issue(label, "fail", "thumb-crop-direction", "Dragging right should move the window left: " + crops[0].url);
+  if (crops.length !== 1) issue(label, "fail", "crop-save", `Dragging the crop saved ${crops.length} time(s) instead of once.`);
+  else if (!(Number(new URL(crops[0].url).searchParams.get("cropX")) < 0.42)) issue(label, "fail", "crop-direction", "Dragging right should move the window left: " + crops[0].url);
+  await check("studio-own-picture");
+  // The live view: dragging turns the camera, a pose changes the picture, and taking a photo keeps the own picture in use.
+  const turn = net_.length;
+  await page.ev(`(async () => { document.querySelector("#psAlbum [data-live]").click(); await __wt.at(() => document.querySelector("#psStage.live img"), 8000); })()`);
+  await drag("#psStage", 60, 0); await settle(200);
+  const yaws = net_.slice(turn).filter((r) => r.path === "/api/look_shot").map((r) => JSON.parse(new URL(r.url).searchParams.get("s")).yaw).filter((y) => y);
+  if (!yaws.length) issue(label, "fail", "live-rotate", "Dragging the live view did not turn the camera.");
+  const t = await page.ev(`(async () => {
+    const album = () => ${album}, used = () => ${used}, own = used(), n = album().length;
+    document.querySelector('#psPane [data-pose="cheer"]').click(); document.getElementById("psTake").click();
+    const added = await __wt.at(() => album().length === n + 1, 10000) > 0, kept = used() === own;
+    const photo = album().map((b) => b.dataset.file).find((f) => f !== own);
+    album().find((b) => b.dataset.file === photo).click(); document.getElementById("psRetake").click();
+    const retaken = await __wt.at(() => album().length === n + 1 && !album().some((b) => b.dataset.file === photo), 10000) > 0, keptAgain = used() === own;
+    const next = album().map((b) => b.dataset.file).find((f) => f !== own);
+    album().find((b) => b.dataset.file === next).click(); document.getElementById("psUse").click();
+    const switched = await __wt.at(() => used() === next, 5000) > 0;
+    return { added, kept, retaken, keptAgain, switched, ownStays: album().some((b) => b.dataset.file === own) };
+  })()`, 40000);
+  for (const [k, rule, message] of [["added", "take-photo", "Take photo did not add a photo to the album."], ["kept", "own-replaced", "Taking a photo replaced the user's own picture."],
+    ["retaken", "retake", "Retake did not replace the old photo."], ["keptAgain", "own-replaced", "Retaking a photo replaced the user's own picture."],
+    ["switched", "use-photo", "Use did not switch to the chosen photo."], ["ownStays", "own-lost", "Switching pictures removed the user's own picture from the album."]]) if (!t[k]) issue(label, "fail", rule, message);
   const dropMark = net_.length;
-  await page.ev(`(async () => {
+  const added = await page.ev(`(async () => {
     const c = document.createElement("canvas"); c.width = 320; c.height = 180; const g = c.getContext("2d"); g.fillStyle = "#4a8"; g.fillRect(0, 0, 320, 180);
-    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const blob = await new Promise((r) => c.toBlob(r, "image/png")), n = ${album}.length;
     const dt = new DataTransfer(); dt.items.add(new File([blob], "photo.png", { type: "image/png" }));
-    document.getElementById("thStage").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
-  })()`);
-  await sleep(600); await settle();
-  const uploads = net_.slice(dropMark).filter((r) => r.path === "/api/look_thumb_upload" && r.method === "POST");
-  if (uploads.length !== 1) issue(label, "fail", "thumb-upload", `Dropping an image sent ${uploads.length} upload(s).`);
-  const auto = await page.ev(`(async () => {
-    document.querySelector('#thumbDlg [data-seg="source"] [data-v="auto"]').click();
-    await __wt.at(() => document.querySelector('#thumbDlg [data-seg="source"] [data-v="auto"].on'), 5000);
-    const glyph = !!document.querySelector("#thStage .th-empty") && !document.getElementById("thZoom");
-    document.querySelector('#thumbDlg [data-seg="source"] [data-v=""]').click();
-    await __wt.at(() => document.getElementById("thEditDef"), 5000);
-    return { glyph, inherit: !!document.getElementById("thEditDef") };
-  })()`);
-  if (!auto.glyph) issue(label, "fail", "thumb-auto", "Switching to Auto still shows the image crop.");
-  if (!auto.inherit) issue(label, "fail", "thumb-default", "Switching to Default does not show the default's plan.");
+    document.getElementById("psStage").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+    const added = await __wt.at(() => ${album}.length === n + 1, 6000) > 0;
+    document.getElementById("psRemove").click();
+    return { added, removed: await __wt.at(() => ${album}.length === n, 6000) > 0 };
+  })()`, 20000);
+  const uploads = net_.slice(dropMark).filter((r) => r.path === "/api/look_photo_add" && r.method === "POST");
+  if (uploads.length !== 1 || !added.added) issue(label, "fail", "add-picture", `Dropping a picture sent ${uploads.length} upload(s).`);
+  if (!added.removed) issue(label, "fail", "remove-photo", "Remove did not take the picture out of the album.");
   await settle();
 }
 
@@ -429,6 +449,30 @@ async function runViewport(name) {
     await settle();
   });
 
+  // The strip above the catalog: one click (or a bracket key) shows another look in Unity, without reloading the catalog.
+  await step("look-strip", async () => {
+    const mark = net_.length;
+    const r = await page.ev(`(async () => {
+      const tiles = () => [...document.querySelectorAll("#stripList .st-look")], on = () => tiles().findIndex((t) => t.getAttribute("aria-selected") === "true");
+      if (tiles().length < 3) return { skip: "fewer than two looks" };
+      const from = on(), name = (i) => tiles()[i].querySelector(".nm").textContent, title = () => document.getElementById("wearTitle").textContent, to = from === 1 ? 2 : 1;
+      const t0 = performance.now(); tiles()[to].click();
+      const ms = Math.round(await __wt.at(() => on() === to && title().includes(name(to)), 3000) - t0);
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "]", bubbles: true }));
+      const key = await __wt.at(() => on() === to + 1 && title().includes(name(to + 1)), 3000) > 0;
+      tiles()[from].click();
+      const list = document.getElementById("stripList");
+      return { ms, key, cue: list.scrollWidth <= list.clientWidth || /more-/.test(list.className) };
+    })()`);
+    if (r.skip) return issue("look-strip", "warn", "skipped", r.skip);
+    await settle();
+    if (r.ms < 0 || r.ms > BUDGET.lookUiMs) issue("look-strip", "fail", "slow-look-switch", `Clicking a look in the strip took ${r.ms}ms to show.`);
+    if (!r.key) issue("look-strip", "fail", "look-key", "The ] key did not go to the next look.");
+    if (!r.cue) issue("look-strip", "fail", "strip-cue", "The strip scrolls but shows no sign of it.");
+    if (!apiSince(mark).some((x) => x.path === "/api/workflow" && /selected=/.test(x.url))) issue("look-strip", "fail", "not-shown", "Choosing a look in the strip did not show it in Unity.");
+    if (apiSince(mark).some((x) => x.path === "/api/families")) issue("look-strip", "fail", "catalog-refetched", "The strip refetched the catalog.");
+  });
+
   await step("fit", async () => {
     const r = await page.ev(`(async () => {
       const worn = document.querySelector("#wearList .worn");
@@ -467,10 +511,12 @@ async function runViewport(name) {
       await new Promise((r) => setTimeout(r, 120));
       const insp = document.getElementById("lookInsp");
       return { ok: ok > 0, rows: rows.length, sel: target.classList.contains("sel"), title: (insp.querySelector(".insp-title") || {}).textContent || "",
+        photo: insp.querySelector(".ph-pic").classList.contains("photo") === !!target.querySelector(".photo"),
         name: target.querySelector(".lname").textContent, original: rows.filter((r) => { const b = r.querySelector("input"); return !b.hidden && b.checked; }).map((r) => r.querySelector(".lname").textContent) };
     })()`);
     if (!l.ok) return issue("looks", "fail", "looks-list", "The list view did not show.");
     if (!l.sel || l.title.trim() !== l.name.trim()) issue("looks", "fail", "inspector", `Clicking a look does not show it in the inspector ("${l.title.trim()}" vs "${l.name.trim()}").`);
+    if (!l.photo) issue("looks", "fail", "inspector-photo", "The inspector's picture does not match the look's picture in the list.");
     originalPicks = l.original;
     await settle();
     await check("looks-list");
@@ -598,24 +644,26 @@ async function runViewport(name) {
     if (r.rows !== 2) issue("upload-review", "fail", "upload-rows", `The upload review lists ${r.rows} look(s) instead of the 2 checked.`);
     await settle();
     await check("upload-review");
-    // Thumbnail editor: a cropped image (first look), then a scene camera kept on re-upload.
+    // Photo studio from the review: the first look uses the user's own cropped picture, the second a taken photo.
     const wells = await page.ev(`document.querySelectorAll("#uploadDlg [data-thumb-look]").length`);
-    if (wells !== 2) issue("upload-review", "fail", "thumb-wells", `The upload review shows ${wells} thumbnail button(s) instead of 2.`);
-    for (const [index, label] of [[0, "thumb-image"], [1, "thumb-camera"]]) {
+    if (wells !== 2) issue("upload-review", "fail", "thumb-wells", `The upload review shows ${wells} picture button(s) instead of 2.`);
+    for (const [index, label] of [[0, "studio"], [1, "studio-photo"]]) {
       const t = await page.ev(`(async () => {
         const b = document.querySelectorAll("#uploadDlg [data-thumb-look]")[${index}]; if (!b) return { ok: false };
         b.click();
-        const ok = await __wt.at(() => document.getElementById("thumbDlg").open && document.querySelector("#thumbDlg .th-stage"), 8000);
-        await new Promise((r) => setTimeout(r, 300));
-        const img = document.querySelector("#thumbDlg .th-stage img.crop");
-        return { ok: ok > 0, crop: !!img, ready: !!(img && img.classList.contains("ready")), source: (document.querySelector('#thumbDlg [data-seg="source"] .on') || {}).dataset?.v };
-      })()`);
-      if (!t.ok) { issue(label, "fail", "thumb-dialog", "The thumbnail dialog did not open."); continue; }
-      if (index === 0 && !thumbEdited && !(t.crop && t.ready)) issue(label, "fail", "thumb-crop", "The cropped image is not shown.");
-      if (index === 1 && t.source !== "camera") issue(label, "fail", "thumb-source", `The camera look shows source "${t.source}".`);
+        const ok = await __wt.at(() => document.getElementById("thumbDlg").open && document.querySelector("#psStage.live img"), 10000);
+        await __wt.at(() => document.querySelectorAll("#psPane [data-tile] img").length >= 6, 8000);
+        const tiles = document.querySelectorAll("#psPane [data-tile] img").length, used = document.querySelector("#psAlbum .ps-use");
+        if (${index} === 1 && used) { used.closest("button").click(); await __wt.at(() => document.getElementById("psRetake"), 3000); }
+        return { ok: ok > 0, tiles, used: !!used, retake: !!document.getElementById("psRetake") };
+      })()`, 25000);
+      if (!t.ok) { issue(label, live ? "warn" : "fail", "studio-open", "The photo studio did not open with a live view."); continue; }
+      if (t.tiles < 6) issue(label, "fail", "studio-tiles", `Only ${t.tiles} pose tiles were drawn.`);
+      if (!live && !t.used) issue(label, "fail", "studio-used", "The album does not mark the picture in use.");
+      if (!live && index === 1 && !t.retake) issue(label, "fail", "studio-retake", "A taken photo has no Retake button.");
       await settle();
       await check(label);
-      if (index === 0 && !live && !thumbEdited) { thumbEdited = true; await thumbInteractions(issue); }
+      if (index === 0 && !live && !thumbEdited) { thumbEdited = true; await studioInteractions(issue, check); }
       await page.ev(`document.getElementById("thumbDlg").close()`);
     }
     await page.ev(`(() => { const d = document.getElementById("uploadDlg"); if (d.open) d.close(); })()`);
@@ -764,33 +812,61 @@ async function runViewport(name) {
       if (!r5.kept) issue("queue", "fail", "item-status-lost", "Reopening the item did not show the part-toggle change that was just applied.");
       await page.ev(`__wt.at(${synced}, 15000)`, 20000);
     }
-    // New look from the item panel: Wear can be clicked before Unity has made the look, and the current look stays.
-    const selectedBefore = (await (await fetch(base + "/api/state")).json()).selectedPreset;
+    // Wear in new look: one click makes the look, dresses it and switches to it, so nothing overlaps the look shown before.
+    const before = (await (await fetch(base + "/api/state")).json()).selectedPreset;
     const r4 = await page.ev(`(async () => {
       const c = (${free})()[0]; if (!c) return null;
       c.scrollIntoView({ block: "center" }); c.click();
-      if (await __wt.at(() => document.getElementById("itWear"), 8000) < 0 || !document.getElementById("itNewLook")) return null;
-      const prompt0 = window.prompt; window.prompt = () => "Queue test look";
-      document.getElementById("itNewLook").click(); window.prompt = prompt0;
-      const stand = document.getElementById("itLook").value;
-      document.getElementById("itWear").click();
-      const shown = !!document.querySelector("#itActs .q-state");
-      const settled = await __wt.at(${synced}, 15000) > 0 && await __wt.at(() => !/^new~/.test(document.getElementById("itLook").value), 5000) > 0;
-      const id = document.getElementById("itLook").value;
-      await __wt.at(() => document.getElementById("itRemove"), 5000);
-      const worn = !!document.getElementById("itRemove");
-      document.getElementById("itClose").click();
-      return { stand, id, shown, settled, worn };
+      if (await __wt.at(() => document.getElementById("itWearNew"), 8000) < 0) return null;
+      document.getElementById("itWearNew").click();
+      const edit = await __wt.at(() => document.querySelector("#wearingPanel .name-edit"), 1000) > 0;
+      const shown = document.querySelectorAll("#wearList .worn").length === 1 && document.querySelector("#stripList .st-look:last-child").getAttribute("aria-selected") === "true";
+      const input = document.querySelector("#wearingPanel .name-edit");
+      if (input) { input.value = "Queue test look"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }
+      const settled = await __wt.at(${synced}, 15000) > 0;
+      return { edit, shown, settled, worn: document.querySelectorAll("#wearList .worn").length, title: document.getElementById("wearTitle").textContent.trim() };
     })()`, 40000);
-    if (!r4) issue("queue", "warn", "skipped", "no item panel with a Look picker for New look");
+    if (!r4) issue("queue", "warn", "skipped", "no free card for Wear in new look");
     else {
-      if (!/^new~/.test(r4.stand) || !r4.shown) issue("queue", "fail", "newlook-not-shown", "New look in the item panel did not select the queued look and queue Wear at once.");
-      if (!r4.settled || !r4.worn) issue("queue", "fail", "newlook-wear", `Wearing into a look created from the item panel did not apply (look ${r4.id}).`);
-      const st = await (await fetch(base + "/api/state")).json();
-      if (st.selectedPreset !== selectedBefore) issue("queue", "fail", "newlook-switched", "Creating a look from the item panel switched the current look.");
-      if (!(st.workflowPresets || []).some((p) => p.id === r4.id && p.name === "Queue test look")) issue("queue", "fail", "newlook-missing", "The look created from the item panel is not in Unity's list.");
-      await fetch(base + "/mock/forget_look?id=" + encodeURIComponent(r4.id), { method: "POST" });
+      if (!r4.edit) issue("queue", "fail", "newlook-name", "A new look does not open its name for typing.");
+      if (!r4.shown) issue("queue", "fail", "newlook-not-shown", "Wear in new look did not switch to the new look at once.");
+      if (!r4.settled || r4.worn !== 1 || r4.title !== "Queue test look") issue("queue", "fail", "newlook-wear", "Wearing in a new look did not apply: " + JSON.stringify(r4));
+      const st = await (await fetch(base + "/api/state")).json(), made = (st.workflowPresets || []).find((p) => p.name === "Queue test look");
+      if (!made) issue("queue", "fail", "newlook-missing", "The new look is not in Unity's list under the typed name.");
+      else {
+        if (st.selectedPreset !== made.id || st.selectedPreset === before) issue("queue", "fail", "newlook-overlap", "Unity still shows the old look after wearing an item in a new one.");
+        // Undo on a quick wear from the catalog.
+        const u = await page.ev(`(async () => {
+          const c = (${free})()[0], n = document.querySelectorAll("#wearList .worn").length; c.querySelector(".add").click();
+          const worn = await __wt.at(() => document.querySelectorAll("#wearList .worn").length === n + 1, 2000) > 0;
+          await __wt.at(${synced}, 15000);
+          const undo = document.querySelector("#toasts .toast.act .btn"); if (undo) undo.click();
+          await __wt.at(() => document.querySelectorAll("#wearList .worn").length === n, 15000);
+          return { worn, undo: !!undo, back: document.querySelectorAll("#wearList .worn").length === n };
+        })()`, 40000);
+        if (!u.worn) issue("queue", "fail", "quick-wear", "The + button on a card did not add the item to the look.");
+        if (!u.undo || !u.back) issue("queue", "fail", "quick-wear-undo", "Undo after a quick wear did not take the item off.");
+        await page.ev(`(async () => { document.querySelectorAll("#stripList .st-look")[1].click(); await __wt.at(${synced}, 15000); })()`, 20000);
+        await fetch(base + "/mock/forget_look?id=" + encodeURIComponent(made.id), { method: "POST" });
+      }
     }
+  });
+
+  // Mock only: a look already on VRChat from another scene keeps that avatar with one click.
+  if (mock && name === names[0]) await step("shared-avatar", async () => {
+    const r = await page.ev(`(async () => {
+      document.getElementById("looksTab").click(); document.getElementById("looksAsGrid").click();
+      await __wt.at(() => document.querySelectorAll("#looksGrid .look").length > 4, 5000);
+      document.querySelectorAll("#looksGrid .look .mosaic")[4].click();
+      const offered = await __wt.at(() => document.querySelector("#lookInsp [data-a=linkyes]"), 5000) > 0;
+      if (offered) document.querySelector("#lookInsp [data-a=linkyes]").click();
+      return { offered, linked: await __wt.at(() => document.querySelector("#lookInsp .shared-scenes") && /^avtr_/.test(document.getElementById("inspId").value), 8000) > 0 };
+    })()`, 20000);
+    if (!r.offered) issue("shared-avatar", "fail", "link-offer", "A look known from another scene is not offered its avatar.");
+    if (!r.linked) issue("shared-avatar", "fail", "link-use", "Using the other scene's avatar did not show its ID and scene.");
+    await settle();
+    await check("shared-avatar");
+    await page.ev(`document.querySelector('#sections [data-view="wardrobe"]').click()`);
   });
 
   await step("settings", async () => {
