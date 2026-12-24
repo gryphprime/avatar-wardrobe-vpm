@@ -2,9 +2,10 @@
 //
 // Every Look has a thumbnail plan: a source and an update rule. A Look with no
 // source of its own follows the project default.
-//   source  auto    head-and-shoulders portrait on a solid background
+//   source  auto    a fresh photo taken during the upload, with the Look's studio settings
+//                   (WardrobePhotoStudio.cs), or a plain portrait when none were ever saved
 //           camera  a WardrobeThumbnailCamera in the scene (backdrop and lights kept)
-//           image   a picture the user uploaded, cropped to 4:3
+//           image   a kept photo, taken earlier or the user's own picture (OutfitPhotos.cs), cropped to 4:3
 //   update  always  render and send on every upload (skipped when the image is
 //                   identical to the last one VRChat accepted for that avatar ID)
 //           keep    leave the current VRChat thumbnail alone
@@ -52,6 +53,7 @@ namespace ShiroTools
         {
             public string source = "auto", update = "keep", camera = "", original = "";
             public float cropX = 0.5f, cropY = 0.5f, cropZoom = 1f;
+            public OutfitProjectData.StudioSettings studio;
             public bool inherited;
         }
 
@@ -60,8 +62,10 @@ namespace ShiroTools
         internal static ThumbPlan EffectiveThumb(OutfitProjectData.OutfitData data)
         {
             var own = data?.thumb;
-            if (own != null && IsThumbSource(own.source)) return ToPlan(own, false);
-            return ToPlan(EffectiveThumbDefault(), true);
+            var plan = own != null && IsThumbSource(own.source) ? ToPlan(own, false) : ToPlan(EffectiveThumbDefault(), true);
+            var studio = StudioFor(own);
+            plan.studio = studio.saved ? studio : null;
+            return plan;
         }
 
         private static ThumbPlan ToPlan(OutfitProjectData.ThumbSettings s, bool inherited) => new ThumbPlan
@@ -149,6 +153,8 @@ namespace ShiroTools
                     if (camera == null) warning = "The thumbnail camera is not in the scene.";
                     else png = RenderCameraThumbnail(camera, root);
                 }
+                else if (plan.studio != null && root != null)
+                    png = ShootStudio(root, plan.studio, background);
             }
             catch (Exception ex)
             {
@@ -157,7 +163,7 @@ namespace ShiroTools
             }
             if (png == null)
             {
-                if (plan.source != "auto" && !allowFallback) return null;
+                if ((plan.source != "auto" || warning != null) && !allowFallback) return null;
                 if (root == null) return null;
                 used = "auto";
                 png = RenderPortraitThumbnail(root, background, null);
@@ -423,7 +429,7 @@ namespace ShiroTools
         private static void DeleteUnreferencedOriginal(string name)
         {
             if (string.IsNullOrEmpty(name) || !StoreName.IsMatch(name)) return;
-            if (OutfitProjectData.AllThumbSettings().Any(s => s != null && s.original == name)) return;
+            if (OutfitProjectData.AllThumbSettings().Any(s => s != null && UsesFile(s, name))) return;
             try { File.Delete(Path.Combine(ThumbStoreDir, name)); }
             catch (Exception ex) { Debug.LogWarning("[OutfitBatchUploader] Could not delete an old thumbnail image: " + ex.Message); }
         }
@@ -518,9 +524,9 @@ namespace ShiroTools
             public int inherited; public int isNew;
             public string defSource = ""; public string defUpdate = "";
             public List<WebThumbCameraDto> cameras = new List<WebThumbCameraDto>();
+            public List<WebPhotoDto> photos = new List<WebPhotoDto>();
+            public WebStudioDto studio = new WebStudioDto();
         }
-        [Serializable]
-        public class WebLookThumbPreviewDto { public int ok; public string message = ""; public string token = ""; public string used = ""; }
 
         private static bool LookThumbSettings(string id, bool forWrite, out OutfitProjectData.ThumbSettings settings,
             out OutfitProjectData.OutfitData data, out string message)
@@ -568,6 +574,7 @@ namespace ShiroTools
                     r.isNew = IsValidBlueprintId(data?.blueprintId) ? 0 : 1;
                 }
                 r.cameras = ListThumbCameras();
+                FillPhotos(r, id == DefaultLookId ? def : data?.thumb);
                 r.ok = 1;
             }
             catch (Exception ex) { r.message = ex.Message; }
@@ -631,6 +638,8 @@ namespace ShiroTools
                     if (q.TryGetValue("cropX", out var cx) && TryFloat(cx, out var fx)) s.cropX = Mathf.Clamp01(fx);
                     if (q.TryGetValue("cropY", out var cy) && TryFloat(cy, out var fy)) s.cropY = Mathf.Clamp01(fy);
                     if (q.TryGetValue("cropZoom", out var cz) && TryFloat(cz, out var fz)) s.cropZoom = Mathf.Clamp(fz, 1f, 8f);
+                    var current = s.source == "image" ? s.photos.FirstOrDefault(p => p.file == s.original) : null;
+                    if (current != null) { current.cropX = s.cropX; current.cropY = s.cropY; current.cropZoom = s.cropZoom; }
                 }
                 OutfitProjectData.Save();
                 return new WebResultDto { ok = 1 };
@@ -640,24 +649,6 @@ namespace ShiroTools
 
         private static bool TryFloat(string value, out float result) =>
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result) && !float.IsNaN(result) && !float.IsInfinity(result);
-
-        internal static WebResultDto WebLookThumbUpload(string id, byte[] body)
-        {
-            try
-            {
-                if (!IsPng(body) && !IsJpeg(body)) return new WebResultDto { message = "Use a PNG or JPEG image." };
-                if (!LookThumbSettings(id, true, out var s, out _, out var message)) return new WebResultDto { message = message };
-                var old = s.original;
-                if (!IsThumbSource(s.source)) s.update = EffectiveThumbDefault().update == "always" ? "always" : "keep";
-                s.original = StoreThumbOriginal(body);
-                s.source = "image";
-                s.cropX = 0.5f; s.cropY = 0.5f; s.cropZoom = 1f;
-                OutfitProjectData.Save();
-                DeleteUnreferencedOriginal(old);
-                return new WebResultDto { ok = 1, message = s.original };
-            }
-            catch (Exception ex) { return new WebResultDto { message = ex.Message }; }
-        }
 
         internal static string WebLookThumbOriginalPath(string id)
         {
@@ -671,7 +662,7 @@ namespace ShiroTools
             catch (Exception) { return null; }
         }
 
-        internal static WebResultDto WebLookThumbCamera(string id, string from)
+        internal static WebResultDto WebLookThumbCamera(string from)
         {
             try
             {
@@ -680,67 +671,9 @@ namespace ShiroTools
                 var eng = WebEngine();
                 eng.LoadNewSetupDefaults();
                 var marker = CreateThumbCamera(avatar, from == "view", eng._nsBgColor);
-                var set = WebLookThumbSet(new Dictionary<string, string> { { "id", id }, { "source", "camera" }, { "camera", marker.id } });
-                if (set.ok == 0) return set;
                 return new WebResultDto { ok = 1, message = marker.id };
             }
             catch (Exception ex) { return new WebResultDto { message = ex.Message }; }
-        }
-
-        private static readonly Dictionary<string, string> _lookPreviewTokens = new Dictionary<string, string>();
-
-        /// <summary>Renders what this Look would send. Camera and auto plans stage
-        /// the Look exactly like an upload (as the Play Mode test does), render,
-        /// then restore the scene.</summary>
-        internal static WebLookThumbPreviewDto WebLookThumbPreview(string id)
-        {
-            try
-            {
-                var preset = id == DefaultLookId ? null : OutfitToggleGenerator.AvatarWardrobePresets.GetPreset(id);
-                if (preset == null) return new WebLookThumbPreviewDto { message = global::OutfitToggleGenerator.WardrobeStrings.T("preset.notfound") };
-                if (!LookThumbSettings(id, false, out _, out var data, out var message)) return new WebLookThumbPreviewDto { message = message };
-                var plan = EffectiveThumb(data);
-                var eng = WebEngine();
-                eng.LoadNewSetupDefaults();
-                string path, used, warning;
-                if (plan.source == "image")
-                    path = RenderThumbnail(null, plan, eng._nsBgColor, false, out used, out warning);
-                else
-                {
-                    var start = OutfitToggleGenerator.WardrobePlayModeTest.Start(id, false);
-                    if (start == null || start.ok == 0) return new WebLookThumbPreviewDto { message = start?.message ?? "Could not stage the look." };
-                    try
-                    {
-                        var staging = SceneManager.GetSceneByPath(preset.scenePath);
-                        var root = global::OutfitToggleGenerator.AvatarWardrobePresets.FindStagedRoot(staging);
-                        if (root == null) return new WebLookThumbPreviewDto { message = "Could not stage the look." };
-                        path = RenderThumbnail(root, plan, eng._nsBgColor, true, out used, out warning);
-                    }
-                    finally { OutfitToggleGenerator.WardrobePlayModeTest.Restore(); }
-                }
-                if (path == null) return new WebLookThumbPreviewDto { message = warning ?? "Could not render the thumbnail." };
-                string token = Guid.NewGuid().ToString("N");
-                lock (_webThumbsLock)
-                {
-                    if (_lookPreviewTokens.TryGetValue(id, out var previous) && _webThumbs.TryGetValue(previous, out var old))
-                    {
-                        _webThumbs.Remove(previous);
-                        try { CleanupTempThumb(old.path); } catch { }
-                    }
-                    _webThumbs[token] = new WebThumbEntry { outfit = id, path = path };
-                    _lookPreviewTokens[id] = token;
-                }
-                return new WebLookThumbPreviewDto { ok = 1, token = token, used = used, message = warning ?? "" };
-            }
-            catch (Exception ex) { return new WebLookThumbPreviewDto { message = ex.Message }; }
-        }
-
-        /// <summary>Keeps a rendered preview as this Look's image.</summary>
-        internal static WebResultDto WebLookThumbFreeze(string id, string token)
-        {
-            byte[] bytes = WebThumbBytes(token);
-            if (bytes == null) return new WebResultDto { message = global::OutfitToggleGenerator.WardrobeStrings.T("server.unknown.or.expired.thumbnail") };
-            return WebLookThumbUpload(id, bytes);
         }
     }
 }

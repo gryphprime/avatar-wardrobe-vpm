@@ -90,7 +90,8 @@ namespace OutfitToggleGenerator
                     preset.updated = DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
                     var file = LoadFile();
                     var stored = file.presets.FirstOrDefault(p => p != null && p.id == preset.id);
-                    if (stored != null) stored.updated = preset.updated;
+                    if (stored != null)
+                        foreach (var shared in file.presets.Where(p => p != null && (p.id == stored.id || SameUpload(p, stored)))) shared.updated = preset.updated;
                     SaveFile(file);
                 }
                 return outcome;

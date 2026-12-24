@@ -4755,6 +4755,66 @@
         {
           "k": "select.shown.one",
           "v": "Shown in the catalog again."
+        },
+        {
+          "k": "look.link.taken",
+          "v": "Another look on this avatar already updates that VRChat avatar."
+        },
+        {
+          "k": "photo.gone",
+          "v": "That photo is no longer kept. Reopen the look's photos."
+        },
+        {
+          "k": "photo.own.kept",
+          "v": "Your own picture can't be retaken. Take a new photo instead."
+        },
+        {
+          "k": "photo.format",
+          "v": "Use a PNG or JPEG picture."
+        },
+        {
+          "k": "overlay.previous",
+          "v": "Previous look"
+        },
+        {
+          "k": "overlay.next",
+          "v": "Next look"
+        },
+        {
+          "k": "overlay.choose",
+          "v": "Choose a look"
+        },
+        {
+          "k": "overlay.none",
+          "v": "No look shown"
+        },
+        {
+          "k": "overlay.photo",
+          "v": "Take this look's photo"
+        },
+        {
+          "k": "overlay.open",
+          "v": "Open Avatar Wardrobe"
+        },
+        {
+          "k": "overlay.noavatar",
+          "v": "Choose an avatar in Avatar Wardrobe"
+        },
+        {
+          "k": "overlay.oneavatar",
+          "v": "Separate looks are off"
+        },
+        {
+          "k": "overlay.empty",
+          "v": "No looks yet"
+        },
+        {
+          "k": "overlay.taken",
+          "v": "Photo taken. It goes to VRChat with the next upload."
+        },
+        {
+          "k": "overlay.taken.own",
+          "v": "Photo added. Your own picture stays in use."
         }
       ]
     },
@@ -9513,6 +9573,66 @@
         {
           "k": "select.shown.one",
           "v": "カタログに再表示しました。"
+        },
+        {
+          "k": "look.link.taken",
+          "v": "このアバターの別のルックが、そのVRChatアバターを更新しています。"
+        },
+        {
+          "k": "photo.gone",
+          "v": "その写真はもうありません。ルックの写真を開き直してください。"
+        },
+        {
+          "k": "photo.own.kept",
+          "v": "自分で追加した画像は撮り直せません。新しく撮影してください。"
+        },
+        {
+          "k": "photo.format",
+          "v": "PNGかJPEGの画像を使ってください。"
+        },
+        {
+          "k": "overlay.previous",
+          "v": "前のルック"
+        },
+        {
+          "k": "overlay.next",
+          "v": "次のルック"
+        },
+        {
+          "k": "overlay.choose",
+          "v": "ルックを選ぶ"
+        },
+        {
+          "k": "overlay.none",
+          "v": "表示中のルックなし"
+        },
+        {
+          "k": "overlay.photo",
+          "v": "このルックの写真を撮る"
+        },
+        {
+          "k": "overlay.open",
+          "v": "Avatar Wardrobeを開く"
+        },
+        {
+          "k": "overlay.noavatar",
+          "v": "Avatar Wardrobeでアバターを選んでください"
+        },
+        {
+          "k": "overlay.oneavatar",
+          "v": "ルックの個別アップロードはオフです"
+        },
+        {
+          "k": "overlay.empty",
+          "v": "ルックはまだありません"
+        },
+        {
+          "k": "overlay.taken",
+          "v": "撮影しました。次のアップロードでVRChatに反映されます。"
+        },
+        {
+          "k": "overlay.taken.own",
+          "v": "写真を追加しました。自分の画像はそのまま使われます。"
         }
       ]
     },
@@ -14271,6 +14391,66 @@
         {
           "k": "select.shown.one",
           "v": "카탈로그에 다시 표시했습니다."
+        },
+        {
+          "k": "look.link.taken",
+          "v": "이 아바타의 다른 룩이 이미 그 VRChat 아바타를 업데이트하고 있습니다."
+        },
+        {
+          "k": "photo.gone",
+          "v": "그 사진은 더 이상 없습니다. 룩의 사진을 다시 여세요."
+        },
+        {
+          "k": "photo.own.kept",
+          "v": "직접 추가한 사진은 다시 찍을 수 없습니다. 새 사진을 찍으세요."
+        },
+        {
+          "k": "photo.format",
+          "v": "PNG 또는 JPEG 사진을 사용하세요."
+        },
+        {
+          "k": "overlay.previous",
+          "v": "이전 룩"
+        },
+        {
+          "k": "overlay.next",
+          "v": "다음 룩"
+        },
+        {
+          "k": "overlay.choose",
+          "v": "룩 선택"
+        },
+        {
+          "k": "overlay.none",
+          "v": "표시된 룩 없음"
+        },
+        {
+          "k": "overlay.photo",
+          "v": "이 룩의 사진 찍기"
+        },
+        {
+          "k": "overlay.open",
+          "v": "Avatar Wardrobe 열기"
+        },
+        {
+          "k": "overlay.noavatar",
+          "v": "Avatar Wardrobe에서 아바타를 선택하세요"
+        },
+        {
+          "k": "overlay.oneavatar",
+          "v": "룩별 업로드가 꺼져 있습니다"
+        },
+        {
+          "k": "overlay.empty",
+          "v": "아직 룩이 없습니다"
+        },
+        {
+          "k": "overlay.taken",
+          "v": "사진을 찍었습니다. 다음 업로드 때 VRChat에 적용됩니다."
+        },
+        {
+          "k": "overlay.taken.own",
+          "v": "사진을 추가했습니다. 직접 추가한 사진은 계속 사용됩니다."
         }
       ]
     },
@@ -19029,6 +19209,66 @@
         {
           "k": "select.shown.one",
           "v": "已在目录中重新显示。"
+        },
+        {
+          "k": "look.link.taken",
+          "v": "此虚拟形象的另一个造型已经在更新该 VRChat 虚拟形象。"
+        },
+        {
+          "k": "photo.gone",
+          "v": "该照片已不存在。请重新打开造型的照片。"
+        },
+        {
+          "k": "photo.own.kept",
+          "v": "你自己添加的图片无法重拍。请拍一张新照片。"
+        },
+        {
+          "k": "photo.format",
+          "v": "请使用 PNG 或 JPEG 图片。"
+        },
+        {
+          "k": "overlay.previous",
+          "v": "上一个造型"
+        },
+        {
+          "k": "overlay.next",
+          "v": "下一个造型"
+        },
+        {
+          "k": "overlay.choose",
+          "v": "选择造型"
+        },
+        {
+          "k": "overlay.none",
+          "v": "未显示造型"
+        },
+        {
+          "k": "overlay.photo",
+          "v": "给这个造型拍照"
+        },
+        {
+          "k": "overlay.open",
+          "v": "打开 Avatar Wardrobe"
+        },
+        {
+          "k": "overlay.noavatar",
+          "v": "请在 Avatar Wardrobe 中选择虚拟形象"
+        },
+        {
+          "k": "overlay.oneavatar",
+          "v": "未开启造型单独上传"
+        },
+        {
+          "k": "overlay.empty",
+          "v": "还没有造型"
+        },
+        {
+          "k": "overlay.taken",
+          "v": "已拍照，将随下次上传更新到 VRChat。"
+        },
+        {
+          "k": "overlay.taken.own",
+          "v": "照片已添加，仍使用你自己的图片。"
         }
       ]
     }

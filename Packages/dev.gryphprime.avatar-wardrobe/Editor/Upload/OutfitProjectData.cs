@@ -75,6 +75,50 @@ namespace ShiroTools
             public string camera   = "";   // WardrobeThumbnailCamera.id
             public string original = "";   // file name in the thumbnail store (or a legacy absolute path)
             public float  cropX = 0.5f, cropY = 0.5f, cropZoom = 1f;
+            // Every photo kept for this Look, oldest first; "original" is the one in use.
+            public List<LookPhoto> photos = new List<LookPhoto>();
+            // How the next photo is taken. Not saved yet = follow the project default.
+            public StudioSettings studio = new StudioSettings();
+        }
+
+        [Serializable]
+        internal class LookPhoto
+        {
+            public string file = "";
+            public bool   own;             // the user's own picture: never retaken or swapped out automatically
+            public string taken = "";
+            public float  cropX = 0.5f, cropY = 0.5f, cropZoom = 1f;
+            public StudioSettings studio = new StudioSettings();
+        }
+
+        // Photo studio settings (WardrobePhotoStudio.cs). The web page sends and receives this as is.
+        [Serializable]
+        internal class StudioSettings
+        {
+            public bool   saved;
+            public string framing = "bust";      // face | bust | body | camera
+            public string camera  = "";          // WardrobeThumbnailCamera.id when framing is camera
+            public float  yaw, pitch, roll, panX, panY, zoom = 1f, fov = 24f;
+            public string bg = "gradient";       // color | gradient | image
+            public string color = "#4B4C57", color2 = "#17171B", bgImage = "";
+            public string light = "soft";
+            public float  lightYaw, lightPower = 1f;
+            public string pose = "stand";        // scene | a pose id | clip:<guid>:<file id>
+            public float  poseTime;              // 0-1 along the clip
+            public string hands = "";            // "" = as the pose has them
+            public string face  = "";            // clip:<guid>:<file id> from the avatar's FX controller
+
+            internal StudioSettings Copy() => JsonUtility.FromJson<StudioSettings>(JsonUtility.ToJson(this));
+        }
+
+        internal static ThumbSettings Normalized(ThumbSettings s)
+        {
+            s ??= new ThumbSettings();
+            s.studio ??= new StudioSettings();
+            s.photos ??= new List<LookPhoto>();
+            s.photos.RemoveAll(p => p == null || string.IsNullOrEmpty(p.file));
+            foreach (var photo in s.photos) photo.studio ??= new StudioSettings();
+            return s;
         }
 
         [Serializable]
@@ -161,7 +205,7 @@ namespace ShiroTools
                 throw new InvalidDataException("Missing avatars collection.");
             var parsed = JsonUtility.FromJson<Root>(json);
             if (parsed?.avatars == null) throw new InvalidDataException("Invalid avatars collection.");
-            parsed.thumbDefault ??= new ThumbSettings();
+            parsed.thumbDefault = Normalized(parsed.thumbDefault);
             foreach (var avatar in parsed.avatars)
             {
                 if (avatar == null) throw new InvalidDataException("Invalid avatar settings.");
@@ -173,7 +217,7 @@ namespace ShiroTools
                     if (outfit == null) throw new InvalidDataException("Invalid preset settings.");
                     outfit.blendShapes ??= new List<BlendShapeOverride>();
                     outfit.itemOverrides ??= new List<ItemOverride>();
-                    outfit.thumb ??= new ThumbSettings();
+                    outfit.thumb = Normalized(outfit.thumb);
                     outfit.thumbSentHash ??= ""; outfit.thumbSentBlueprint ??= "";
                     if (outfit.blendShapes.Any(b => b == null) || outfit.itemOverrides.Any(i => i == null))
                         throw new InvalidDataException("Invalid preset overrides.");

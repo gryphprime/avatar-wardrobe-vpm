@@ -266,7 +266,7 @@ namespace OutfitToggleGenerator
                 sdkLoggedIn = VRC.Core.APIUser.IsLoggedIn,
                 sdkUploadReady = ShiroTools.OutfitBatchUploader.WardrobeUploadReadinessError() == null,
                 wardrobeMode = ReadWorkflow().wardrobeMode,
-                selectedPreset = ReadWorkflow().selectedPreset,
+                selectedPreset = SelectedLook(),
                 workflowPresets = AvatarWardrobePresets.PresetsForBase(WorkflowBaseKey()).Select(p => new PresetDto { id = p.id, name = p.name }).ToList(),
                 projectPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..")),
                 scenePath = SceneAvatar == null ? "" : SceneAvatar.gameObject.scene.path,

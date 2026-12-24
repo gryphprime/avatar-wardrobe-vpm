@@ -2,7 +2,9 @@
 // uploaded to its own avatar. Assignments (outfit guid to preset id or
 // common) are scoped per parent avatar. Display names are labels only:
 // avatarRootName, outfitName and scenePath are frozen at creation so renames
-// never orphan Blueprint IDs.
+// never orphan Blueprint IDs. Copies of an avatar share avatarRootName and
+// outfitName, so they update the same VRChat avatars; scenePath is per copy
+// (see AvatarWardrobePresets.UploadLinks.cs).
 
 using System;
 using System.Collections.Generic;
@@ -34,6 +36,8 @@ namespace OutfitToggleGenerator
             public string legacyPath = "";
             public string legacyObjectId = "";
             public List<MenuGroup> menuGroups = new List<MenuGroup>();
+            // The user asked for a VRChat avatar of its own: don't offer to share one again.
+            public bool ownUpload;
             // Optional versioned appearance metadata; legacy presets remain valid without it.
             public WardrobePresetAppearance.Recipe appearance;
         }
@@ -377,14 +381,16 @@ namespace OutfitToggleGenerator
 
         // The source is a Look owner key plus its avatar prefab, so the original need not be loaded or in the same
         // scene: a copy opened anywhere can claim the Looks recorded for its identity.
-        internal static PresetCopyResult CopyPresets(VRCAvatarDescriptor destination, string sourceKey, string sourceGuid)
+        // identified: the copy carries the original's identity, which proves the relation even when the avatar was unpacked
+        // or some of its folders were deleted. Looks without their folder are then left out instead of blocking the rest.
+        internal static PresetCopyResult CopyPresets(VRCAvatarDescriptor destination, string sourceKey, string sourceGuid, bool identified = false)
         {
             if (destination == null || string.IsNullOrEmpty(sourceKey) || sourceKey == "none")
                 return new PresetCopyResult { message = "Choose another avatar as the preset source." };
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return new PresetCopyResult { message = "Leave Play Mode before copying presets." };
             var destinationGuid = AvatarWardrobeCatalog.AvatarSourceGuid(destination);
-            if (string.IsNullOrEmpty(destinationGuid) || destinationGuid != sourceGuid)
+            if (!identified && (string.IsNullOrEmpty(destinationGuid) || destinationGuid != sourceGuid))
                 return new PresetCopyResult { message = "Presets can only be copied between instances of the same avatar prefab." };
 
             var destinationKey = BaseKeyForAvatar(destination);
@@ -398,18 +404,19 @@ namespace OutfitToggleGenerator
                 return new PresetCopyResult { message = "The source avatar has no named presets to copy." };
             if (sourcePresets.Any(p => string.IsNullOrEmpty(p.id)) || sourcePresets.GroupBy(p => p.id).Any(g => g.Count() > 1))
                 return new PresetCopyResult { message = "The source preset data has duplicate or missing identities. Repair it before copying." };
-            var missingFolder = sourcePresets.FirstOrDefault(p => !string.IsNullOrEmpty(p.legacyPath) &&
-                destination.transform.Find(p.legacyPath) == null);
+            bool FolderMissing(WardrobePreset p) => !string.IsNullOrEmpty(p.legacyPath) && destination.transform.Find(p.legacyPath) == null;
+            var allSourceIds = new HashSet<string>(sourcePresets.Select(p => p.id));
+            var skipped = identified ? sourcePresets.RemoveAll(FolderMissing) : 0;
+            var missingFolder = sourcePresets.FirstOrDefault(FolderMissing);
             if (missingFolder != null)
                 return new PresetCopyResult { message = "Preset folder '" + missingFolder.name + "' is missing on the selected avatar. Align the copied hierarchy before copying presets." };
 
-            var sourceIds = new HashSet<string>(sourcePresets.Select(p => p.id));
             var generatedHosts = destination.GetComponentsInChildren<OutfitToggleGeneratedMenu>(true)
                 .Where(m => m != null && m.generatedKind == "menu-groups" && m.transform.parent != null).ToArray();
-            if (generatedHosts.Any(m => m.ownerId != CommonTarget && !sourceIds.Contains(m.ownerId)))
+            if (!identified && generatedHosts.Any(m => m.ownerId != CommonTarget && !allSourceIds.Contains(m.ownerId)))
                 return new PresetCopyResult { message = "The copied avatar has a generated menu whose preset owner cannot be matched. Regenerate or repair that menu before copying." };
 
-            var result = new PresetCopyResult();
+            var result = new PresetCopyResult { skippedPresets = skipped };
             var presetIds = new Dictionary<string, string>(StringComparer.Ordinal);
             var copiedPresets = new List<WardrobePreset>();
             var destinationName = destination.gameObject.name;
@@ -431,9 +438,9 @@ namespace OutfitToggleGenerator
                 copy.baseKey = destinationKey;
                 copy.baseName = destinationName;
                 copy.name = UniqueName(file, destinationKey, copy.name ?? "Preset", null);
-                copy.avatarRootName = AvatarWardrobeUpload.Safe(destinationName) + "_Wardrobe_" + copy.id;
+                // avatarRootName and outfitName stay the original's: both copies update the same VRChat avatar.
+                if (string.IsNullOrEmpty(copy.avatarRootName) || string.IsNullOrEmpty(copy.outfitName)) AssignNewUploadKeys(copy, destinationName);
                 copy.scenePath = "Assets/Generated/WardrobeUploads/" + AvatarWardrobeUpload.Safe(destinationName) + "_" + copy.id + "/Upload.unity";
-                copy.updated = "";
                 if (copy.appearance != null) result.skippedAppearances++;
                 copy.appearance = null;
                 copy.menuGroups = CopyMenuGroups(original.menuGroups, destination, copy.legacyPath, result);
@@ -502,9 +509,6 @@ namespace OutfitToggleGenerator
                     target = mappedTarget,
                 });
             }
-            foreach (var preset in copiedPresets) CopyUploadProfile(sourcePresets.First(p => presetIds[p.id] == preset.id), preset, destinationName);
-            ShiroTools.OutfitProjectData.Save();
-
             foreach (var marker in generatedHosts)
             {
                 string newOwner;
@@ -516,6 +520,7 @@ namespace OutfitToggleGenerator
                 PrefabUtility.RecordPrefabInstancePropertyModifications(marker);
             }
             SaveFile(file);
+            StampLookFolders(destination);
             OutfitToggleGenerator.RegeneratePresetToggles(destination);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(destination.gameObject.scene);
             result.ok = 1;
@@ -797,7 +802,8 @@ namespace OutfitToggleGenerator
             return result;
         }
 
-        internal static void ShowInUnity(string id, VRCAvatarDescriptor avatar)
+        // focus also selects and pings the Look in the Hierarchy; switching Looks leaves the user's selection alone.
+        internal static void ShowInUnity(string id, VRCAvatarDescriptor avatar, bool focus = true)
         {
             if (avatar == null) throw new InvalidOperationException("Select an avatar in the Unity launcher first.");
             CurrentBase(out var baseKey, out var baseName);
@@ -829,9 +835,10 @@ namespace OutfitToggleGenerator
                 }
             Undo.CollapseUndoOperations(group);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(avatar.gameObject.scene);
-            var focus = commonOnly ? avatar.gameObject : selected[0];
-            Selection.activeGameObject = focus;
-            EditorGUIUtility.PingObject(focus);
+            if (!focus) return;
+            var target = commonOnly ? avatar.gameObject : selected[0];
+            Selection.activeGameObject = target;
+            EditorGUIUtility.PingObject(target);
         }
 
         internal static WardrobePreset GetPreset(string id)
@@ -996,6 +1003,13 @@ namespace OutfitToggleGenerator
                 scenePath = "Assets/Generated/WardrobeUploads/" + AvatarWardrobeUpload.Safe(baseName) + "_" + id + "/Upload.unity",
                 legacyPath = path, legacyScene = scenePath, legacyObjectId = objectId
             };
+            if (TakeFolderUploadKeys(file, baseKey, preset, source.transform))
+            {
+                // Copied from an avatar whose Look already has an upload record.
+                file.presets.Add(preset);
+                SaveFile(file);
+                return preset;
+            }
             // Copy the full engine record once. Subsequent scans never overwrite preset edits.
             var data = ShiroTools.OutfitProjectData.GetOutfit(preset.avatarRootName, preset.outfitName);
             if (sourceData != null) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(sourceData), data);

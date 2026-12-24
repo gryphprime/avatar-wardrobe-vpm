@@ -24,7 +24,7 @@ namespace OutfitToggleGenerator
                 AvatarWardrobePresets.PresetCopyResult copied = null;
                 var edit = EditAvatar("Copy wardrobe Looks to duplicated avatar", () =>
                 {
-                    copied = AvatarWardrobePresets.CopyPresets(copy, sourceKey, sourceGuid);
+                    copied = AvatarWardrobePresets.CopyPresets(copy, sourceKey, sourceGuid, identified: true);
                     return new ResultDto { ok = copied.ok, message = copied.message };
                 }, trackUploadSettingsInUndo: true);
                 if (edit.ok != 1) return string.IsNullOrEmpty(edit.message) ? "The copy failed." : edit.message;

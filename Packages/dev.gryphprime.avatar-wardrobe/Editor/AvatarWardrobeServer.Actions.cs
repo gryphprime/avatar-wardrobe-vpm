@@ -402,6 +402,37 @@ namespace OutfitToggleGenerator
             return new ResultDto { ok = 1 };
         }
 
+        internal static System.Collections.Generic.List<AvatarWardrobePresets.WardrobePreset> CurrentLooks()
+        {
+            AvatarWardrobePresets.CurrentBase(out var key, out _);
+            return AvatarWardrobePresets.PresetsForBase(key);
+        }
+
+        // The stored choice belongs to one avatar. On any other (another scene, a copy) it is the Look that is visible there.
+        internal static string SelectedLook()
+        {
+            var stored = ReadWorkflow().selectedPreset;
+            if (SceneAvatar == null) return stored;
+            var looks = CurrentLooks();
+            if (looks.Count == 0 || looks.Any(l => l.id == stored)) return stored;
+            var foreign = AvatarWardrobePresets.GetPreset(stored) != null;
+            if (stored == AvatarWardrobePresets.CommonTarget && !foreign) return stored;
+            var visible = looks.FirstOrDefault(l => !string.IsNullOrEmpty(l.legacyPath) && SceneAvatar.transform.Find(l.legacyPath)?.gameObject.activeInHierarchy == true);
+            return visible?.id ?? AvatarWardrobePresets.CommonTarget;
+        }
+
+        internal static ResultDto SwitchLook(string id)
+        {
+            if (UploadTargetLocked || ShiroTools.OutfitBatchUploader.BatchActiveNow)
+                return new ResultDto { message = WardrobeStrings.T("server.finish.the.upload.or.batch.before.editing.the.avatar") };
+            try
+            {
+                AvatarWardrobePresets.ShowInUnity(id, SceneAvatar, false);
+                return SaveWorkflow(null, id);
+            }
+            catch (Exception ex) { return new ResultDto { message = ex.Message }; }
+        }
+
         // select=false creates a Look without switching to it (the item panel's "New look").
         internal static ResultDto SavePreset(string id, string name, bool select = true)
         {
@@ -409,11 +440,41 @@ namespace OutfitToggleGenerator
             if (!saved.ok) return new ResultDto { message = saved.message };
             if (select && string.IsNullOrEmpty(id) && ReadWorkflow().wardrobeMode == "multi-avatar")
             {
-                AvatarWardrobePresets.ShowInUnity(saved.preset.id, SceneAvatar);
+                AvatarWardrobePresets.ShowInUnity(saved.preset.id, SceneAvatar, false);
                 SaveWorkflow(null, saved.preset.id);
             }
             InvalidateInstalled();
             return new ResultDto { ok = 1, message = WardrobeStrings.T("preset.saved", saved.preset.name), id = saved.preset.id };
+        }
+
+        private static AvatarWardrobePresets.UploadLinksDto LookLinks(string id)
+        {
+            using (ShiroTools.OutfitProjectData.ReadOnly())
+                return new AvatarWardrobePresets.UploadLinksDto { links = AvatarWardrobePresets.UploadLinks(id) };
+        }
+
+        // from = a Look id to share its VRChat avatar, "suggested" to do that for each of the given Looks that has an
+        // obvious match, "" to give the Look a VRChat avatar of its own.
+        internal static ResultDto LinkLooks(string ids, string from)
+        {
+            if (SceneAvatar == null) return new ResultDto { message = WardrobeStrings.T("install.noavatar") };
+            var targets = (ids ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            return EditAvatar("Set VRChat avatar of a Look", () =>
+            {
+                var changed = 0;
+                foreach (var id in targets)
+                {
+                    if (string.IsNullOrEmpty(from)) AvatarWardrobePresets.SeparateUpload(id);
+                    else
+                    {
+                        var source = from == "suggested" ? AvatarWardrobePresets.UploadLinks(id).FirstOrDefault(l => l.suggested == 1)?.id : from;
+                        if (source == null) continue;
+                        AvatarWardrobePresets.LinkUpload(id, source);
+                    }
+                    changed++;
+                }
+                return new ResultDto { ok = 1, message = changed.ToString() };
+            }, trackUploadSettingsInUndo: true);
         }
 
         private static ResultDto DeletePreset(string id)
@@ -571,6 +632,12 @@ namespace OutfitToggleGenerator
                 if (createToggles) OutfitToggleGenerator.GeneratePartToggles(SceneAvatar, result.instance);
                 else OutfitToggleGenerator.RemovePartToggles(result.instance);
                 if (followBody) OutfitToggleGenerator.EnsureBlendshapeSync(SceneAvatar, result.instance);
+                // Show the Look that was just dressed. Left hidden (or on top of another Look), the change could not be seen.
+                if (!string.IsNullOrEmpty(cleanTarget) && cleanTarget != AvatarWardrobePresets.CommonTarget && ReadWorkflow().wardrobeMode == "multi-avatar")
+                {
+                    AvatarWardrobePresets.ShowInUnity(cleanTarget, SceneAvatar, false);
+                    SaveWorkflow(null, cleanTarget);
+                }
                 InvalidateInstalled();
                 return new ResultDto { ok = 1, message = result.message };
             });

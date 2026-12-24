@@ -110,6 +110,10 @@ namespace ShiroTools
             // Effective thumbnail plan (OutfitThumbnails.cs); thumbOriginal is a cache key, "" when none.
             public string thumbSource = "auto"; public string thumbUpdate = "keep"; public int thumbInherited = 1;
             public string thumbOriginal = ""; public float thumbCropX = 0.5f, thumbCropY = 0.5f, thumbCropZoom = 1f;
+            // Picture for the Look's card (OutfitPhotos.cs CoverPhoto), and whether the user's own picture is in use.
+            public string cover = ""; public float coverX = 0.5f, coverY = 0.5f, coverZoom = 1f; public int ownPicture;
+            // Other scenes whose copy of this Look updates the same VRChat avatar; linkScene names a copy it could join.
+            public List<string> sharedScenes = new List<string>(); public string linkId = "", linkScene = "";
         }
         [Serializable]
         public class WebDefaultsDto
@@ -262,6 +266,12 @@ namespace ShiroTools
                         var plan = EffectiveThumb(pdata);
                         pd.thumbSource = plan.source; pd.thumbUpdate = plan.update; pd.thumbInherited = plan.inherited ? 1 : 0;
                         pd.thumbOriginal = plan.source == "image" && ThumbOriginalPath(plan.original) != null ? (Path.IsPathRooted(plan.original) ? "legacy" : plan.original) : "";
+                        var cover = CoverPhoto(pdata, plan);
+                        if (cover != null) { pd.cover = cover.file; pd.coverX = cover.cropX; pd.coverY = cover.cropY; pd.coverZoom = cover.cropZoom; }
+                        pd.ownPicture = UsesOwnPicture(pdata.thumb) ? 1 : 0;
+                        pd.sharedScenes = OutfitToggleGenerator.AvatarWardrobePresets.SharedUploadScenes(p);
+                        var link = string.IsNullOrEmpty(pdata.blueprintId) ? OutfitToggleGenerator.AvatarWardrobePresets.UploadLinks(p.id).FirstOrDefault(l => l.suggested == 1) : null;
+                        if (link != null) { pd.linkId = link.id; pd.linkScene = link.scene; }
                         pd.thumbCropX = plan.cropX; pd.thumbCropY = plan.cropY; pd.thumbCropZoom = plan.cropZoom;
                     }
                     catch { }

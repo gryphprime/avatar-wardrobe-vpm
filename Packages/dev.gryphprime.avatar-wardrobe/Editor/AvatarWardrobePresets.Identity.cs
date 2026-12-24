@@ -4,7 +4,8 @@
 // another avatar is a copy. The original is found among the loaded avatars, in any loaded scene, or else
 // through the identity record kept in project settings, so the copy can be made in a scene where the original
 // is closed. The copy gets the original's Looks (the same remap the manual "copy Looks from another instance"
-// button does) and then its own identity, so it can be copied in turn.
+// button does) and then its own identity, so it can be copied in turn. Both keep updating the same VRChat avatars
+// (AvatarWardrobePresets.UploadLinks.cs).
 
 using System;
 using System.Collections.Generic;

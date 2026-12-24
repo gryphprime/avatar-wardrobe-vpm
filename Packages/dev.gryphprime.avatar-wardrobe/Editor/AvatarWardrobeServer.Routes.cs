@@ -780,13 +780,62 @@ namespace OutfitToggleGenerator
                 }, requestCode);
                 return;
             }
-            if (path.StartsWith("/api/look_thumb", StringComparison.Ordinal))
+            if (path == "/api/look_links" || path == "/api/look_link")
             {
-                // Per-Look VRChat thumbnails (Upload/OutfitThumbnails.cs).
+                // Which VRChat avatar a Look updates (AvatarWardrobePresets.UploadLinks.cs).
+                var query = Query(request.Url.Query);
+                query.TryGetValue("id", out var linkId);
+                if (path == "/api/look_links") WriteMainJson(context, () => LookLinks(linkId), requestCode);
+                else
+                {
+                    query.TryGetValue("from", out var linkFrom);
+                    WriteMainJson(context, () => LinkLooks(linkId, linkFrom), requestCode);
+                }
+                return;
+            }
+            if (path.StartsWith("/api/look_thumb", StringComparison.Ordinal) || path.StartsWith("/api/look_photo", StringComparison.Ordinal) ||
+                path.StartsWith("/api/look_studio", StringComparison.Ordinal) || path == "/api/look_shot")
+            {
+                // Per-Look VRChat pictures (Upload/OutfitThumbnails.cs, Upload/OutfitPhotos.cs).
                 var query = Query(request.Url.Query);
                 query.TryGetValue("id", out var lookId);
+                query.TryGetValue("s", out var studioJson);
+                query.TryGetValue("file", out var photoFile);
                 switch (path)
                 {
+                    case "/api/look_shot":
+                    {
+                        query.TryGetValue("w", out var shotWidth);
+                        int.TryParse(shotWidth, out var width);
+                        byte[] shot;
+                        try { shot = RunOnMain(() => ShiroTools.OutfitBatchUploader.WebLookShot(lookId, studioJson, width, query.ContainsKey("fresh")), requestCode); }
+                        catch (Exception ex) when (!(ex is TimeoutException || ex is OperationCanceledException))
+                        { WriteJson(context, 409, new ResultDto { message = ex.GetBaseException().Message }); return; }
+                        WriteBytes(context, 200, ShiroTools.OutfitBatchUploader.IsPng(shot) ? "image/png" : "image/jpeg", shot);
+                        return;
+                    }
+                    case "/api/look_photo":
+                    {
+                        var file = RunOnMain(() => ShiroTools.OutfitBatchUploader.PhotoPath(photoFile), requestCode, true);
+                        if (file == null) WriteJson(context, 404, new ResultDto { message = WardrobeStrings.T("photo.gone") });
+                        else WriteBytes(context, 200, file.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : "image/jpeg", File.ReadAllBytes(file));
+                        return;
+                    }
+                    case "/api/look_photo_take":
+                        query.TryGetValue("retake", out var retakeFile);
+                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebPhotoTake(lookId, studioJson, retakeFile), requestCode);
+                        return;
+                    case "/api/look_photo_use":
+                    case "/api/look_photo_remove":
+                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebPhotoUse(lookId, photoFile, path == "/api/look_photo_remove"), requestCode);
+                        return;
+                    case "/api/look_studio_save":
+                        query.TryGetValue("auto", out var studioAuto);
+                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebStudioSave(lookId, studioJson, studioAuto), requestCode);
+                        return;
+                    case "/api/look_studio_clip":
+                        WriteMainJson(context, ShiroTools.OutfitBatchUploader.WebSelectedClip, requestCode);
+                        return;
                     case "/api/look_thumb":
                         WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumb(lookId), requestCode);
                         return;
@@ -804,7 +853,7 @@ namespace OutfitToggleGenerator
                     case "/api/look_thumb_set":
                         WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbSet(query), requestCode);
                         return;
-                    case "/api/look_thumb_upload":
+                    case "/api/look_photo_add":
                     {
                         const int limit = 16 * 1024 * 1024;
                         if (request.ContentLength64 < 1 || request.ContentLength64 > limit)
@@ -820,19 +869,12 @@ namespace OutfitToggleGenerator
                             }
                             image = body.ToArray();
                         }
-                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbUpload(lookId, image), requestCode);
+                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebPhotoAdd(lookId, image, query.TryGetValue("as", out var usedAs) && usedAs == "background"), requestCode);
                         return;
                     }
-                    case "/api/look_thumb_preview":
-                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbPreview(lookId), requestCode);
-                        return;
-                    case "/api/look_thumb_freeze":
-                        query.TryGetValue("token", out var freezeToken);
-                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbFreeze(lookId, freezeToken), requestCode);
-                        return;
                     case "/api/look_thumb_camera":
                         query.TryGetValue("from", out var cameraFrom);
-                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbCamera(lookId, cameraFrom), requestCode);
+                        WriteMainJson(context, () => ShiroTools.OutfitBatchUploader.WebLookThumbCamera(cameraFrom), requestCode);
                         return;
                 }
             }
@@ -955,7 +997,7 @@ namespace OutfitToggleGenerator
                 WriteMainJson(context, () =>
                 {
                     if (!string.IsNullOrEmpty(selected) && (mode ?? ReadWorkflow().wardrobeMode) == "multi-avatar")
-                        AvatarWardrobePresets.ShowInUnity(selected, SceneAvatar);
+                        AvatarWardrobePresets.ShowInUnity(selected, SceneAvatar, false);
                     return SaveWorkflow(mode, selected);
                 }, requestCode);
                 return;

@@ -183,6 +183,9 @@ namespace OutfitToggleGenerator
                         outfitName = name,
                         scenePath = "Assets/Generated/WardrobeUploads/" + AvatarWardrobeUpload.Safe(avatar.name) + "_" + id + "/Upload.unity",
                     };
+                    // A folder that came from a copied avatar keeps updating its VRChat avatar; duplicating a folder
+                    // inside one avatar makes a new Look with an avatar of its own.
+                    TakeFolderUploadKeys(file, key, preset, folder);
                 }
                 preset.baseKey = key;
                 preset.baseName = avatar.name;
@@ -194,10 +197,11 @@ namespace OutfitToggleGenerator
                 changed++;
             }
 
-            if (changed == 0) return 0;
+            if (changed == 0) return StampLookFolders(avatar);
             if (removed.Count > 0) BackUpBeforeFolderSync();
             SaveDeletedLooks(deleted);
             SaveFile(file);
+            StampLookFolders(avatar);
             if (menusChanged)
                 AvatarWardrobeServer.WithSceneAvatar(avatar, () =>
                 {
